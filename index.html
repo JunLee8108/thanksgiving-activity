@@ -136,6 +136,15 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin:16
 .pill.draft{background:#F1ECE6;color:var(--ink3)}
 .q-text{font-size:30px;line-height:1.3;margin:0 0 18px;word-break:keep-all}
 .q-enter{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+/* 스토리 질문: 상황은 한 문장씩 줄을 나눠 작게, 마지막 질문만 크게. 질문이 처음 열릴 때는 한 줄씩 나타난다 */
+.q-story{margin:0 0 12px;font-size:16px;font-weight:500;line-height:1.65;color:var(--ink2);word-break:keep-all}
+.q-story span{display:block}
+.q-story.play span{opacity:0;animation:storyIn .5s ease forwards;animation-delay:calc(var(--i) * .5s)}
+.q-text.has-story.q-enter{animation-delay:calc(var(--n) * .5s);animation-fill-mode:both}
+@keyframes storyIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* 질문 글을 작게 보여주는 곳(목록·결과 카드·전환 화면)에서의 상황/질문 구분 */
+.qs{color:var(--ink2);font-weight:500}
+.qa{color:var(--ink);font-weight:700}
 .progress{margin-bottom:16px}
 .progress-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:7px}
 .bar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden}
@@ -393,6 +402,8 @@ button.lcard:active{transform:scale(.98)}
 #overlay.show{opacity:1}
 .rv{text-align:center;max-width:420px}
 .rv-q{color:#E9D6BE;font-size:17px;line-height:1.5;margin-bottom:26px;word-break:keep-all}
+.rv-q .qs{display:block;margin-bottom:8px;font-size:14px;color:#C9B49A}
+.rv-q .qa{display:block;font-size:19px;color:#FFF4EA}
 .drum{font-size:96px;line-height:1;display:inline-block;animation:drum .12s linear infinite}
 .rv-t{font-size:34px;margin-top:20px;animation:pulse .5s ease-in-out infinite alternate}
 #overlay.light{background:var(--bg);color:var(--ink)}
@@ -406,6 +417,7 @@ button.lcard:active{transform:scale(.98)}
 .iv-next{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
 .iv-next small{display:block;font-size:12px;font-weight:800;color:var(--pumpkin-d);margin-bottom:4px}
 .iv-next b{display:block;font-size:16px;line-height:1.4;word-break:keep-all}
+.iv-next .qs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px;font-size:13px;line-height:1.5;word-break:keep-all}
 .iv-bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
 .iv-bar i{display:block;width:100%;height:100%;background:var(--pumpkin-d);border-radius:99px;transform-origin:left;animation:ivfill 3s linear both}
 @keyframes ivfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -421,7 +433,7 @@ button.lcard:active{transform:scale(.98)}
 @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes drum{0%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(9deg) translateY(-6px)}100%{transform:rotate(-9deg) translateY(0)}}
 @keyframes pulse{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (min-width:420px){.picks{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -565,19 +577,22 @@ const SAMPLE_QUESTIONS = [
   ['학창시절 인기 제일 많았을 것 같은 사람은?', 'all'],
   ['방이 제일 지저분할 것 같은 사람은?', 'all'],
   ['나이 들어도 제일 철 안 들 것 같은 사람은?', 'all'],
+  ['처음에 친해지기 어려운 첫인상을 가진 사람은?', 'all'],
   ['첫인상과 실제 성격이 제일 다른 사람은?', 'all'],
+  ['알고 보니 제일 허당인 사람은?', 'all'],
+  ['당신은 무인도에 떨어졌다! 단 한 사람과 함께. 뒷모습만 보이는 그 사람에게 다가간다… 이 사람, 누구였으면 좋겠는가?', 'all'],
   ['좀비 사태가 터지면 제일 먼저 당할 것 같은 사람은?', 'all'],
   ['무인도에 떨어져도 끝까지 살아남을 것 같은 사람은?', 'all'],
   ['10년 뒤 제일 부자가 되어 있을 것 같은 사람은?', 'all'],
   ['아이돌로 데뷔했으면 센터였을 것 같은 사람은?', 'all'],
   ['유튜버를 하면 제일 잘될 것 같은 사람은?', 'all'],
+  ['지하실에서 금괴를 발견했다. 반씩 나누기로 약속하고 잠들었다. 아침에 금괴와 함께 사라져 있을 것 같은 사람은?', 'all'],
   ['드라마에 나오면 악역이 제일 잘 어울릴 것 같은 사람은?', 'all'],
   ['정치를 하면 대통령까지 갈 것 같은 사람은?', 'all'],
-  ['비밀을 말해주면 제일 빨리 퍼뜨릴 것 같은 사람은?', 'all'],
   ['조선시대에 태어났으면 왕이었을 것 같은 사람은?', 'all'],
+  ['사기꾼을 만나도 오히려 사기꾼을 털 것 같은 사람은?', 'all'],
   ['50년 뒤에도 제일 동안일 것 같은 사람은?', 'all'],
-  ['미래에 최고의 남편이 될 것 같은 사람은?', 'm'],
-  ['미래에 최고의 아내가 될 것 같은 사람은?', 'f'],
+  ['우리는 은행을 털기로 했다. 계획은 완벽했다. 그런데 현장에 누군가 마스크를 안 쓰고 왔다. 그 사람은?', 'all'],
   ['아이가 생기면 제일 극성 부모가 될 것 같은 사람은?', 'all'],
   ['이 모임의 진짜 실세일 것 같은 사람은?', 'all'],
 ];
@@ -668,6 +683,24 @@ const candidatesFor = (q) => (q.target === 'm' || q.target === 'f' ? S.participa
 // 이 질문에 투표할 수 있는 사람 수: 자기 자신 말고 고를 후보가 있는 참가자 (본인에게는 투표할 수 없음)
 const votersNeeded = (q) => { const c = candidatesFor(q); return S.participants.filter((p) => c.some((x) => x.id !== p.id)).length; };
 const askable = (q) => votersNeeded(q) > 0;
+// 스토리 질문 나누기: 물음표로 끝나는 마지막 문장부터가 질문, 그 앞 문장들은 상황 설명.
+// 한 문장짜리 질문은 story가 비어 있다. 질문 뒤에 붙은 이모지나 "ㅋㅋ"는 질문에 포함한다
+function qParts(text) {
+  const t = String(text ?? '').trim();
+  const re = /[.!?…]+["'”’」)]*\s+/g; // 문장이 끝나는 자리
+  const cuts = [0];
+  let m;
+  while ((m = re.exec(t))) cuts.push(m.index + m[0].length);
+  const sents = cuts.map((c, i) => t.slice(c, cuts[i + 1] ?? t.length).trim());
+  let k = -1;
+  for (let i = sents.length - 1; i >= 0 && k < 0; i--) if (/\?["'”’」)]*$/.test(sents[i])) k = i;
+  for (let i = sents.length - 1; i >= 0 && k < 0; i--) if (/[\p{L}\p{N}]/u.test(sents[i])) k = i; // 물음표가 없으면 글자가 있는 마지막 문장
+  if (k <= 0) return { story: '', lines: [], ask: t };
+  return { story: sents.slice(0, k).join(' '), lines: sents.slice(0, k), ask: t.slice(cuts[k]).trim() };
+}
+// 작은 글씨 자리에 쓰는 질문 글: 상황은 연하게, 질문은 진하게
+const qInline = (text) => { const p = qParts(text); return p.story ? `<span class="qs">${esc(p.story)}</span> <span class="qa">${esc(p.ask)}</span>` : esc(p.ask); };
+const storyTag = (q) => (qParts(q.text).story ? '<i class="tag-t">스토리</i>' : '');
 const targetTag = (q) => (TARGET_LABEL[q.target] ? `<i class="tag-t">${TARGET_LABEL[q.target]}</i>` : '');
 const vibrate = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 
@@ -792,7 +825,7 @@ function playReveal(q) {
   const ov = $('#overlay');
   clearTimeout(ovTimer);
   ov.classList.remove('light');
-  ov.innerHTML = `<div class="rv"><div class="rv-q">${esc(q.text)}</div><div class="drum">${emo('🥁')}</div><div class="rv-t display">두구두구두구…</div></div>`;
+  ov.innerHTML = `<div class="rv"><div class="rv-q">${qInline(q.text)}</div><div class="drum">${emo('🥁')}</div><div class="rv-t display">두구두구두구…</div></div>`;
   // 결과 화면은 이미 뒤에 그려져 있다. 같은 프레임에 불투명한 덮개를 올려서 미리 보이지 않게 한다
   ov.classList.add('solid', 'instant', 'show');
   ov.hidden = false;
@@ -811,7 +844,7 @@ function playInterlude(prev, next) {
   const ov = $('#overlay');
   const all = prev.vote_count >= votersNeeded(prev);
   const box = next
-    ? `<small>다음 질문 · Q${S.questions.findIndex((x) => x.id === next.id) + 1}</small><b>${esc(next.text)}</b>`
+    ? `<small>다음 질문 · Q${S.questions.findIndex((x) => x.id === next.id) + 1}</small>${qParts(next.text).story ? `<span class="qs">${esc(qParts(next.text).story)}</span>` : ''}<b>${esc(qParts(next.text).ask)}</b>`
     : `<small>모든 질문 완료</small><b>이제 결과 발표만 남았어요</b>`;
   ov.innerHTML = `<div class="iv"><div class="iv-ic">${ICON.check(34, 2.6)}</div>
     <h2 class="display">${all ? '모두 투표 완료!' : '투표 종료!'}</h2>
@@ -1168,7 +1201,7 @@ function render() {
     if (!firstLoad) {
       // 보던 질문이 끝나고 다음 질문(또는 투표 종료)으로 넘어간 경우
       if (prev && prev.status === 'closed' && (openId || ph === 'finished')) playInterlude(prev, openId ? cur : null);
-      if (openId) { vibrate(80); playBlip(); $('#stage .q-text')?.classList.add('q-enter'); }
+      if (openId) { vibrate(80); playBlip(); $('#stage .q-story')?.classList.add('play'); $('#stage .q-text')?.classList.add('q-enter'); }
     }
     lastOpenSeen = openId;
   }
@@ -1261,7 +1294,7 @@ function lobbyHTML() {
   return `${gameSwitchHTML()}
     <div class="card ready">
       <div class="ready-h"><h2 class="display">질문 ${drafts.length}개</h2><span class="pill open">${ICON.check(14, 3)}준비 완료</span></div>
-      <ol class="q-preview">${drafts.slice(0, 3).map((q) => `<li><b>Q${no(q)}</b><span>${esc(q.text)}${targetTag(q)}</span></li>`).join('')}</ol>
+      <ol class="q-preview">${drafts.slice(0, 3).map((q) => `<li><b>Q${no(q)}</b><span>${esc(q.text)}${storyTag(q)}${targetTag(q)}</span></li>`).join('')}</ol>
       ${drafts.length > 3 ? `<div class="more">외 ${drafts.length - 3}개</div>` : ''}
       <div class="row">
         <button class="btn ghost sm" data-action="host-panel" data-focus="1">${ICON.plus(18)}질문 추가</button>
@@ -1278,9 +1311,11 @@ function questionHTML(q) {
   const total = S.questions.length;
   const n = votersNeeded(q);
   const pct = n ? Math.min(100, Math.round((q.vote_count / n) * 100)) : 0;
+  const parts = qParts(q.text);
   const head = `
     <div class="q-head"><span class="q-label">Q${idx} <em>/ ${total}</em>${targetTag(q)}</span>${statusPill(q.status)}</div>
-    <h2 class="q-text display">${esc(q.text)}</h2>`;
+    ${parts.story ? `<p class="q-story">${parts.lines.map((l, i) => `<span style="--i:${i}">${esc(l)}</span>`).join('')}</p>` : ''}
+    <h2 class="q-text display${parts.story ? ' has-story' : ''}" style="--n:${parts.lines.length}">${esc(parts.ask)}</h2>`;
   const progress = `
     <div class="progress">
       <div class="progress-top"><span>투표 현황</span><span>${q.vote_count}/${n}명</span></div>
@@ -1395,7 +1430,7 @@ function summaryHTML() {
       ${open ? rest.map((g) => row(g, 'rest', g.rank + '위')).join('') : ''}` : '';
     return `
       <div class="card qcard">
-        <div class="qc-h"><b>Q${n}</b><span>${esc(q.text)}</span></div>
+        <div class="qc-h"><b>Q${n}</b><span>${qInline(q.text)}</span></div>
         ${podium.length ? podium.map((g) => row(g, 'r' + g.rank, emo(MEDAL[g.rank]))).join('') : '<div class="qrow none">투표 없음</div>'}
         ${more}
       </div>`;
@@ -1893,13 +1928,13 @@ function renderHostLists() {
       <div class="list-item ${can ? 'pickable' : 'dim'} ${on ? 'sel' : ''}"${can ? ` data-action="pick-q" data-q="${q.id}"` : ''}>
         <button type="button" class="ck ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" aria-label="Q${i + 1} 선택"${can ? ` data-action="pick-q" data-q="${q.id}"` : ' disabled'}>${on ? ICON.check(16, 3.2) : ''}</button>
         <span class="num">Q${i + 1}</span>
-        <div class="grow"><div class="t">${esc(q.text)}</div><div class="q-meta">${statusPill(q.status, true)}${targetTag(q)}</div></div>
+        <div class="grow"><div class="t">${esc(q.text)}</div><div class="q-meta">${statusPill(q.status, true)}${storyTag(q)}${targetTag(q)}</div></div>
       </div>`;
     }
     return `
       <div class="list-item ${q.status === 'open' ? 'cur' : ''}">
         <span class="num">Q${i + 1}</span>
-        <div class="grow"><div class="t">${esc(q.text)}</div><div class="q-meta">${statusPill(q.status, true)}${targetTag(q)}${meta ? `<span class="hint">${meta}</span>` : ''}</div></div>
+        <div class="grow"><div class="t">${esc(q.text)}</div><div class="q-meta">${statusPill(q.status, true)}${storyTag(q)}${targetTag(q)}${meta ? `<span class="hint">${meta}</span>` : ''}</div></div>
         ${del}
       </div>`;
   }).join('') : `<div class="empty">아직 질문이 없어요. 아래에서 추가해 주세요.</div>`;
