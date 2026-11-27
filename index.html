@@ -144,6 +144,9 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin:16
 @keyframes storyIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* 질문 글을 작게 보여주는 곳(목록·결과 카드·전환 화면)에서의 상황/질문 구분 */
 .qs{color:var(--ink2);font-weight:500}
+.qs.aw{color:var(--pumpkin-d);font-weight:800}
+.q-story .q-award{display:inline-flex;align-items:center;gap:7px;padding:6px 14px 6px 10px;border-radius:999px;background:var(--pumpkin-l);color:var(--pumpkin-d);font-size:15px;font-weight:800;line-height:1.3}
+.q-award .emo{width:20px;height:20px}
 .qa{color:var(--ink);font-weight:700}
 .progress{margin-bottom:16px}
 .progress-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:7px}
@@ -285,8 +288,13 @@ button.lcard:active{transform:scale(.98)}
 .setup .btn.ghost{height:44px;font-size:14px}
 .setup .samples{margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--line)}
 .setup .samples>b{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
-.setup .samples .btn{flex:1;min-width:0;flex-direction:column;gap:1px;height:54px;padding:0 6px}
-.setup .samples .btn small{font-size:12px;font-weight:600;color:var(--ink2)}
+.setup .samples>b em{font-style:normal;font-weight:500;margin-left:4px}
+.set-chips{display:flex;flex-wrap:wrap;gap:6px}
+.set-chip{display:inline-flex;align-items:center;gap:5px;height:42px;padding:0 12px 0 8px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap}
+.set-chip b{font-weight:800;color:var(--pumpkin-d)}
+.set-chip svg{color:var(--pumpkin-d);flex:0 0 auto}
+.set-chip:active{background:var(--bg2)}
+.set-chip:disabled{opacity:.5}
 .add-row{display:flex;gap:8px}
 .add-row input{flex:1;min-width:0;height:48px;padding:0 14px}
 .add-row .btn{height:48px;flex-shrink:0;padding:0 16px;font-size:15px;border-radius:12px;background:var(--pumpkin-d)}
@@ -325,7 +333,9 @@ button.lcard:active{transform:scale(.98)}
 .panel-add{flex-shrink:0;border-top:1px solid var(--line);padding:4px 0 calc(12px + env(safe-area-inset-bottom))}
 .panel-add .lbl{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .panel-add label{font-size:13px;font-weight:700;color:var(--ink2)}
-.panel-add .minis{display:inline-flex;gap:10px}
+.panel-add .set-chips{margin:0 0 12px}
+.panel-add .mini .chev{transition:transform .15s}
+.panel-add .mini[aria-expanded=true] .chev{transform:rotate(45deg)}
 .panel-add .mini{height:44px;padding:0 4px;font-size:13px;font-weight:700;color:var(--pumpkin-d);display:inline-flex;align-items:center;gap:4px}
 .q-meta{display:flex;align-items:center;gap:6px;margin-top:5px}
 .q-meta .hint{margin:0}
@@ -408,6 +418,7 @@ button.lcard:active{transform:scale(.98)}
 .rv{text-align:center;max-width:420px}
 .rv-q{color:#E9D6BE;font-size:17px;line-height:1.5;margin-bottom:26px;word-break:keep-all}
 .rv-q .qs{display:block;margin-bottom:8px;font-size:14px;color:#C9B49A}
+.rv-q .qs.aw{font-size:16px;color:#FFC58A}
 .rv-q .qa{display:block;font-size:19px;color:#FFF4EA}
 .drum{font-size:96px;line-height:1;display:inline-block;animation:drum .12s linear infinite}
 .rv-t{font-size:34px;margin-top:20px;animation:pulse .5s ease-in-out infinite alternate}
@@ -576,7 +587,7 @@ const EMO = {
   '🤷': ['person-shrugging', '어깨 으쓱'],
 };
 // [질문, 후보 범위] — 후보 범위: all(전체) | m(남자만) | f(여자만)
-// 예시 질문 세트. A는 첫 모임에서 쓴 질문, B와 C는 그다음 판을 위한 새 질문
+// 예시 질문 세트. A~C는 '~할 것 같은 사람' 상상 질문, D는 '나와 이 사람' 질문, E는 '올해의 ○○상' 시상식
 const SAMPLE_SETS = {
   A: [
   ['학창시절 껌 좀 씹어본 것 같은 사람은?', 'all'],
@@ -659,7 +670,62 @@ const SAMPLE_SETS = {
     ['할머니 할아버지가 되어도 제일 멋쟁이일 것 같은 사람은?', 'all'],
     ['다시 태어나도 친구 하고 싶은 사람은?', 'all'],
   ],
+  D: [
+    ['단둘이 한 달 여행을 가야 한다면 같이 가고 싶은 사람은?', 'all'],
+    ['단둘이 엘리베이터에 갇히면 제일 어색할 것 같은 사람은?', 'all'],
+    ['새벽 3시에 전화해도 받아 줄 것 같은 사람은?', 'all'],
+    ['내 휴대폰을 통째로 맡겨도 괜찮은 사람은?', 'all'],
+    ['같이 살면 일주일 만에 싸울 것 같은 사람은?', 'all'],
+    ['고민이 생기면 제일 먼저 털어놓고 싶은 사람은?', 'all'],
+    ['눈을 떠 보니 병원이다. 기억이 하나도 없다. 침대 옆에 누군가 앉아 있다. 이 사람, 누구였으면 좋겠는가?', 'all'],
+    ['같이 사업을 한다면 동업하고 싶은 사람은?', 'all'],
+    ['돈을 빌려줘야 한다면 그나마 빌려줄 수 있는 사람은?', 'all'],
+    ['내 소개팅을 주선해 줬으면 하는 사람은?', 'all'],
+    ['내 연애 상담만큼은 절대 맡기고 싶지 않은 사람은?', 'all'],
+    ['우주선에 자리는 딱 두 개. 화성까지 7개월이 걸린다. 옆자리에 앉히고 싶은 사람은?', 'all'],
+    ['노래방에서 듀엣을 한다면 같이 부르고 싶은 사람은?', 'all'],
+    ['맛집을 고를 때 무조건 믿고 따라갈 사람은?', 'all'],
+    ['운전을 맡기고 마음 편히 잘 수 있는 사람은?', 'all'],
+    ['내 결혼식 축사를 맡기고 싶은 사람은?', 'all'],
+    ['내 결혼식에서 축의금을 제일 많이 낼 것 같은 사람은?', 'all'],
+    ['로또 1등에 당첨됐다. 아직 아무에게도 말하지 않았다. 딱 한 명에게만 털어놓는다면 누구?', 'all'],
+    ['싸움이 났을 때 내 편으로 데려가고 싶은 사람은?', 'all'],
+    ['내 흑역사를 제일 많이 알고 있는 사람은?', 'all'],
+    ['내 비밀을 끝까지 지켜 줄 것 같은 사람은?', 'all'],
+    ['마피아에게 쫓기고 있다. 숨을 곳은 딱 한 집뿐. 내가 문을 두드릴 사람은?', 'all'],
+    ['내 부모님께 소개하면 제일 좋아하실 것 같은 사람은?', 'all'],
+    ['10년 뒤에도 꼭 연락하고 지내고 싶은 사람은?', 'all'],
+    ['오늘 이 자리에서 제일 고마운 사람은?', 'all'],
+  ],
+  E: [
+    ['올해의 개그상! 올해 우리를 제일 많이 웃긴 사람은?', 'all'],
+    ['올해의 먹방상! 제일 맛있게, 제일 많이 먹은 사람은?', 'all'],
+    ['올해의 지각상! 약속에 제일 자주 늦은 사람은?', 'all'],
+    ['올해의 칼답상! 연락하면 제일 빨리 답하는 사람은?', 'all'],
+    ['올해의 잠수상! 연락이 제일 안 되는 사람은?', 'all'],
+    ['올해의 총무상! 모임을 제일 열심히 챙긴 사람은?', 'all'],
+    ['올해의 패션상! 올해 옷을 제일 잘 입은 사람은?', 'all'],
+    ['올해의 변신상! 작년과 제일 많이 달라진 사람은?', 'all'],
+    ['올해의 열정상! 올해를 제일 바쁘게 산 사람은?', 'all'],
+    ['올해의 한량상! 올해 제일 잘 놀고 잘 쉰 사람은?', 'all'],
+    ['올해의 리액션상! 무슨 얘기를 해도 제일 잘 받아 주는 사람은?', 'all'],
+    ['올해의 명언상! 올해 제일 기억에 남는 말을 남긴 사람은?', 'all'],
+    ['올해의 사진상! 사진을 제일 잘 찍어 주는 사람은?', 'all'],
+    ['올해의 포토제닉상! 사진이 제일 잘 나오는 사람은?', 'all'],
+    ['올해의 지름상! 올해 돈을 제일 시원하게 쓴 사람은?', 'all'],
+    ['올해의 짠돌이상! 올해 지갑을 제일 굳게 닫은 사람은?', 'all'],
+    ['올해의 사랑꾼상! 올해 제일 달달했던 사람은?', 'all'],
+    ['올해의 수다상! 만나면 말을 제일 많이 하는 사람은?', 'all'],
+    ['올해의 분위기 메이커상! 없으면 모임이 제일 조용해지는 사람은?', 'all'],
+    ['올해의 맛집 레이더상! 맛집을 제일 잘 찾아오는 사람은?', 'all'],
+    ['올해의 반전상! 올해 우리를 제일 깜짝 놀라게 한 사람은?', 'all'],
+    ['올해의 성장상! 올해 제일 많이 성장한 사람은?', 'all'],
+    ['올해의 고생상! 올해 제일 고생 많았던 사람은?', 'all'],
+    ['내년의 기대주상! 내년에 제일 잘될 것 같은 사람은?', 'all'],
+    ['올해의 대상! 올해 이 모임의 주인공은?', 'all'],
+  ],
 };
+const SET_NAMES = { A: '기본 1', B: '기본 2', C: '기본 3', D: '나와 이 사람', E: '연말 시상식' };
 const TARGET_LABEL = { m: '남자만 후보', f: '여자만 후보' };
 const GENDER_LABEL = { m: '남자', f: '여자' };
 const ERRORS = {
@@ -763,12 +829,15 @@ function qParts(text) {
   let k = -1;
   for (let i = sents.length - 1; i >= 0 && k < 0; i--) if (/\?["'”’」)]*$/.test(sents[i])) k = i;
   for (let i = sents.length - 1; i >= 0 && k < 0; i--) if (/[\p{L}\p{N}]/u.test(sents[i])) k = i; // 물음표가 없으면 글자가 있는 마지막 문장
-  if (k <= 0) return { story: '', lines: [], ask: t };
-  return { story: sents.slice(0, k).join(' '), lines: sents.slice(0, k), ask: t.slice(cuts[k]).trim() };
+  if (k <= 0) return { story: '', lines: [], ask: t, award: '' };
+  // "올해의 개그상! …"처럼 '상!'으로 끝나는 한 줄이 앞에 붙으면 상 이름으로 본다
+  const award = k === 1 && /상!$/.test(sents[0]) ? sents[0].slice(0, -1) : '';
+  return { story: sents.slice(0, k).join(' '), lines: sents.slice(0, k), ask: t.slice(cuts[k]).trim(), award };
 }
 // 작은 글씨 자리에 쓰는 질문 글: 상황은 연하게, 질문은 진하게
-const qInline = (text) => { const p = qParts(text); return p.story ? `<span class="qs">${esc(p.story)}</span> <span class="qa">${esc(p.ask)}</span>` : esc(p.ask); };
-const storyTag = (q) => (qParts(q.text).story ? '<i class="tag-t">스토리</i>' : '');
+const qLead = (p) => (p.award ? `<span class="qs aw">${esc(p.award)}</span>` : `<span class="qs">${esc(p.story)}</span>`);
+const qInline = (text) => { const p = qParts(text); return p.story ? `${qLead(p)} <span class="qa">${esc(p.ask)}</span>` : esc(p.ask); };
+const storyTag = (q) => { const p = qParts(q.text); return p.story && !p.award ? '<i class="tag-t">스토리</i>' : ''; };
 const targetTag = (q) => (TARGET_LABEL[q.target] ? `<i class="tag-t">${TARGET_LABEL[q.target]}</i>` : '');
 const vibrate = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 
@@ -912,7 +981,7 @@ function playInterlude(prev, next) {
   const ov = $('#overlay');
   const all = prev.vote_count >= votersNeeded(prev);
   const box = next
-    ? `<small>다음 질문 · Q${S.questions.findIndex((x) => x.id === next.id) + 1}</small>${qParts(next.text).story ? `<span class="qs">${esc(qParts(next.text).story)}</span>` : ''}<b>${esc(qParts(next.text).ask)}</b>`
+    ? `<small>다음 질문 · Q${S.questions.findIndex((x) => x.id === next.id) + 1}</small>${qParts(next.text).story ? qLead(qParts(next.text)) : ''}<b>${esc(qParts(next.text).ask)}</b>`
     : `<small>모든 질문 완료</small><b>이제 결과 발표만 남았어요</b>`;
   ov.innerHTML = `<div class="iv"><div class="iv-ic">${ICON.check(34, 2.6)}</div>
     <h2 class="display">${all ? '모두 투표 완료!' : '투표 종료!'}</h2>
@@ -1325,6 +1394,9 @@ const missingSamples = (set) => {
 };
 // 아직 다 들어가지 않은 세트만 [이름, 남은 개수]로 돌려준다
 const sampleSets = () => Object.keys(SAMPLE_SETS).map((k) => [k, missingSamples(k).length]).filter(([, n]) => n);
+// 세트 고르기 버튼들. 일부만 빠져 있는 세트는 남은 개수를 같이 보여준다
+const setChips = (sets) => sets.map(([k, n]) => `<button type="button" class="set-chip" data-action="sample-questions" data-set="${k}" aria-label="예시 질문 세트 ${k} ${SET_NAMES[k]} ${n}개 넣기">${ICON.plus(14, 2.6)}<b>${k}</b><span>${SET_NAMES[k]}${n < SAMPLE_SETS[k].length ? ` (${n}개)` : ''}</span></button>`).join('');
+let sampleOpen = false; // 진행 관리에서 예시 세트 버튼을 펼쳤는지
 function lobbyHTML() {
   const n = S.participants.length;
   const chips = `<div class="people">${S.participants.map(personChip).join('')}</div>`;
@@ -1357,8 +1429,7 @@ function lobbyHTML() {
         </div>
         ${targetPick()}
       </form>
-      ${sets.length ? `<div class="samples"><b>예시 질문 한 번에 넣기</b><div class="row">${sets.map(([k, n]) =>
-        `<button class="btn ghost" data-action="sample-questions" data-set="${k}" aria-label="예시 질문 세트 ${k} ${n}개 넣기"><span>세트 ${k}</span><small>${n}개</small></button>`).join('')}</div></div>` : ''}
+      ${sets.length ? `<div class="samples"><b>예시 질문 한 번에 넣기 <em>세트마다 25개</em></b><div class="set-chips">${setChips(sets)}</div></div>` : ''}
     </div>${people}`;
   }
   const no = (q) => S.questions.findIndex((x) => x.id === q.id) + 1;
@@ -1385,7 +1456,8 @@ function questionHTML(q) {
   const parts = qParts(q.text);
   const head = `
     <div class="q-head"><span class="q-label">Q${idx} <em>/ ${total}</em>${targetTag(q)}</span>${statusPill(q.status)}</div>
-    ${parts.story ? `<p class="q-story">${parts.lines.map((l, i) => `<span style="--i:${i}">${esc(l)}</span>`).join('')}</p>` : ''}
+    ${parts.award ? `<p class="q-story"><span class="q-award" style="--i:0">${emo('🏆')}${esc(parts.award)}</span></p>`
+      : parts.story ? `<p class="q-story">${parts.lines.map((l, i) => `<span style="--i:${i}">${esc(l)}</span>`).join('')}</p>` : ''}
     <h2 class="q-text display${parts.story ? ' has-story' : ''}" style="--n:${parts.lines.length}">${esc(parts.ask)}</h2>`;
   const progress = `
     <div class="progress">
@@ -1942,7 +2014,8 @@ function openHostPanel(el) {
     <div id="host-list" class="panel-list"></div>
     <div id="host-pick" class="panel-pick" hidden></div>
     <form id="host-add" class="panel-add" data-form="add-q" autocomplete="off">
-      <div class="lbl"><label for="q-input">질문 추가</label><span class="minis" id="sample-btns"></span></div>
+      <div class="lbl"><label for="q-input">질문 추가</label><button type="button" class="mini" id="sample-toggle" data-action="sample-toggle" aria-expanded="false" aria-controls="sample-btns"><span class="chev">${ICON.plus(16, 2.2)}</span>예시 질문</button></div>
+      <div class="set-chips" id="sample-btns" hidden></div>
       <div class="add-row">
         <input id="q-input" maxlength="200" placeholder="새 질문을 입력하세요" enterkeyhint="done" autocomplete="off">
         <button class="btn" type="submit">추가</button>
@@ -1965,8 +2038,11 @@ function renderHostLists() {
   if (!pickMode) picked.clear();
   for (const id of [...picked]) if (!drafts.some((q) => q.id === id)) picked.delete(id);
   add.hidden = hostTab !== 'q' || pickMode;
-  const minis = sampleSets().map(([k]) => `<button type="button" class="mini" data-action="sample-questions" data-set="${k}" aria-label="예시 질문 세트 ${k} 넣기">${ICON.plus(16, 2.2)}예시 ${k}</button>`).join('');
-  if ($('#sample-btns').dataset.h !== minis) { $('#sample-btns').innerHTML = minis; $('#sample-btns').dataset.h = minis; }
+  const sets = sampleSets(), chips = setChips(sets), chipBox = $('#sample-btns');
+  if (chipBox.dataset.h !== chips) { chipBox.innerHTML = chips; chipBox.dataset.h = chips; }
+  chipBox.hidden = !sampleOpen || !sets.length;
+  $('#sample-toggle').hidden = !sets.length;
+  $('#sample-toggle').setAttribute('aria-expanded', String(sampleOpen && !!sets.length));
   $('#pick-start').hidden = hostTab !== 'q' || pickMode || !drafts.length;
   const bar = $('#host-pick');
   bar.hidden = !pickMode;
@@ -2450,6 +2526,11 @@ const actions = {
     if (!p || !confirm(`${p.nickname}님을 내보낼까요?\n이 사람의 투표와 받은 표도 함께 사라져요.`)) return;
     try { await rpc('host_remove_participant', { p_token: session.token, p_participant_id: p.id }); scheduleRefresh(); }
     catch (err) { toast(errMsg(err)); }
+  },
+  'sample-toggle'(el) {
+    sampleOpen = !sampleOpen;
+    $('#sample-btns').hidden = !sampleOpen;
+    el.setAttribute('aria-expanded', String(sampleOpen));
   },
   async 'sample-questions'(el) {
     const set = el.dataset.set;
