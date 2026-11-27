@@ -284,7 +284,9 @@ button.lcard:active{transform:scale(.98)}
 .setup p{margin:0;color:var(--ink2);font-size:14px;line-height:1.55}
 .setup .btn.ghost{height:44px;font-size:14px}
 .setup .samples{margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--line)}
-.setup .samples b{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
+.setup .samples>b{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
+.setup .samples .btn{flex:1;min-width:0;flex-direction:column;gap:1px;height:54px;padding:0 6px}
+.setup .samples .btn small{font-size:12px;font-weight:600;color:var(--ink2)}
 .add-row{display:flex;gap:8px}
 .add-row input{flex:1;min-width:0;height:48px;padding:0 14px}
 .add-row .btn{height:48px;flex-shrink:0;padding:0 16px;font-size:15px;border-radius:12px;background:var(--pumpkin-d)}
@@ -574,7 +576,7 @@ const EMO = {
   '🤷': ['person-shrugging', '어깨 으쓱'],
 };
 // [질문, 후보 범위] — 후보 범위: all(전체) | m(남자만) | f(여자만)
-// 예시 질문 세트. A는 첫 모임에서 쓴 질문, B는 그다음 판을 위한 새 질문
+// 예시 질문 세트. A는 첫 모임에서 쓴 질문, B와 C는 그다음 판을 위한 새 질문
 const SAMPLE_SETS = {
   A: [
   ['학창시절 껌 좀 씹어본 것 같은 사람은?', 'all'],
@@ -629,6 +631,33 @@ const SAMPLE_SETS = {
     ['인생 2회차인 것 같은 사람은?', 'all'],
     ['20년 뒤에도 지금이랑 똑같이 살고 있을 것 같은 사람은?', 'all'],
     ['이 모임에서 없으면 제일 허전할 것 같은 사람은?', 'all'],
+  ],
+  C: [
+    ['학창시절 흑역사가 제일 많을 것 같은 사람은?', 'all'],
+    ['싸이월드에 감성 글을 제일 많이 썼을 것 같은 사람은?', 'all'],
+    ['어릴 때 장래희망이 제일 엉뚱했을 것 같은 사람은?', 'all'],
+    ['길 가다 "도를 아십니까"에 제일 잘 붙잡힐 것 같은 사람은?', 'all'],
+    ['택배 상자가 집에 제일 많이 쌓여 있을 것 같은 사람은?', 'all'],
+    ['제일 금방 사랑에 빠질 것 같은 사람은?', 'all'],
+    ['우리는 탈옥에 성공했다. 담장 밖에서 인원을 세는데 한 명이 없다. 아직 감방에서 자고 있는 사람은?', 'all'],
+    ['여행 가면 계획을 분 단위로 짤 것 같은 사람은?', 'all'],
+    ['여행 갈 때 짐을 제일 많이 싸 올 것 같은 사람은?', 'all'],
+    ['회사에서 몰래 제일 많이 놀 것 같은 사람은?', 'all'],
+    ['사장님이 되면 직원들이 제일 힘들 것 같은 사람은?', 'all'],
+    ['귀신의 집에 들어갔다. 귀신이 튀어나왔다. 그런데 오히려 귀신이 놀라서 도망갔다. 맨 앞에 서 있던 사람은?', 'all'],
+    ['소개팅에 나가면 애프터를 제일 많이 받을 것 같은 사람은?', 'all'],
+    ['헤어지면 제일 질척거릴 것 같은 사람은?', 'all'],
+    ['퀴즈 프로그램에 나가면 1단계에서 떨어질 것 같은 사람은?', 'all'],
+    ['서바이벌 예능에 나가면 우승할 것 같은 사람은?', 'all'],
+    ['보물 지도를 손에 넣었다. 길잡이를 한 명 뽑았다. 세 시간 뒤, 우리는 다시 출발 지점에 서 있다. 길잡이는 누구?', 'all'],
+    ['사실은 지구인인 척 숨어 사는 외계인일 것 같은 사람은?', 'all'],
+    ['다음 생에 고양이로 태어날 것 같은 사람은?', 'all'],
+    ['타임머신이 생기면 과거로 가서 사고를 칠 것 같은 사람은?', 'all'],
+    ['전 재산을 맡기면 절대 안 될 것 같은 사람은?', 'all'],
+    ['배가 가라앉고 있다. 구명보트에는 딱 한 자리가 남았다. 내 자리를 양보하고 싶은 사람은?', 'all'],
+    ['10년 뒤 제일 의외의 직업을 갖고 있을 것 같은 사람은?', 'all'],
+    ['할머니 할아버지가 되어도 제일 멋쟁이일 것 같은 사람은?', 'all'],
+    ['다시 태어나도 친구 하고 싶은 사람은?', 'all'],
   ],
 };
 const TARGET_LABEL = { m: '남자만 후보', f: '여자만 후보' };
@@ -1329,7 +1358,7 @@ function lobbyHTML() {
         ${targetPick()}
       </form>
       ${sets.length ? `<div class="samples"><b>예시 질문 한 번에 넣기</b><div class="row">${sets.map(([k, n]) =>
-        `<button class="btn ghost" data-action="sample-questions" data-set="${k}">${ICON.plus(18)}세트 ${k} · ${n}개</button>`).join('')}</div></div>` : ''}
+        `<button class="btn ghost" data-action="sample-questions" data-set="${k}" aria-label="예시 질문 세트 ${k} ${n}개 넣기"><span>세트 ${k}</span><small>${n}개</small></button>`).join('')}</div></div>` : ''}
     </div>${people}`;
   }
   const no = (q) => S.questions.findIndex((x) => x.id === q.id) + 1;
