@@ -251,6 +251,15 @@ button.lcard:active{transform:scale(.98)}
 .winner.liarwin .lc-k,.winner.liarwin .w-sub{color:var(--cran)}
 .tag-liar{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin-left:6px;border-radius:999px;background:var(--cran);color:#fff;font-size:11px;font-weight:800;vertical-align:middle}
 .liar-note{text-align:center;margin:14px 0 0;font-size:14px;font-weight:700;color:var(--ink2)}
+.liar-tie{margin:-8px 0 16px;font-size:14px;line-height:1.55;font-weight:600;color:var(--ink2);word-break:keep-all}
+.liar-q{margin-top:22px}
+.winner.accused{background:var(--card);border-color:var(--line)}
+.winner.accused .lc-k,.winner.accused .w-sub{color:var(--ink2)}
+.word-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.word-grid button{min-height:48px;padding:6px 4px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-size:15px;font-weight:700;line-height:1.25;word-break:keep-all}
+.word-grid button.on{background:var(--pumpkin-l);border-color:var(--pumpkin-d);color:var(--pumpkin-d)}
+.liar-go{margin-top:14px}
+.setup .cat-hint{margin-top:10px;font-size:13px}
 /* ---- 롤링페이퍼 ---- */
 .game-seg{grid-template-columns:repeat(3,1fr)}
 .game-seg button{font-size:14px;white-space:nowrap}
@@ -834,12 +843,14 @@ const ERRORS = {
   ROLL_BAD_TARGET: '이 사람에게는 쓸 수 없어요',
   ROLL_TOO_LONG: '120자까지 쓸 수 있어요',
   NOT_PLAYER: '이번 판은 관전 중이에요. 다음 판부터 함께해요',
+  NOT_LIAR: '라이어만 고를 수 있어요',
+  BAD_WORD: '보기에 있는 단어를 골라주세요',
 };
 
 /* ================= State ================= */
 let session = null; // { token, participant_id, room_id, code }
 const S = { room: null, participants: [], questions: [], online: new Set(), myVotes: {}, results: new Map(), pending: null,
-  liar: null, card: null, liarVote: null, liarPending: null, // 라이어 게임: 진행 중인 판, 내 카드, 내 투표, 아직 투표 안 한 사람(호스트만)
+  liar: null, card: null, liarVote: null, liarPending: null, liarOptions: null, // 라이어 게임: 진행 중인 판, 내 카드, 내 투표, 아직 투표 안 한 사람(호스트만), 마지막 기회의 보기(라이어만)
   roll: null, rollPaper: null }; // 롤링페이퍼: 진행 중인 판, (열린 뒤) 내가 받은 쪽지
 let channel = null;
 let firstLoad = true;
@@ -856,7 +867,8 @@ let addTarget = 'all';     // 새로 추가할 질문의 후보 범위
 let liarCat = LIAR_CATS.some(([k]) => k === lsGet(LS_LIAR_CAT)) ? lsGet(LS_LIAR_CAT) : 'random'; // 호스트가 고른 주제
 let cardOpen = false, cardTimer = null; // 내 카드를 펼쳐 보고 있는지 (잠시 뒤 저절로 닫힌다)
 let lastLiarRound = null;
-const seenLiarResult = new Set();
+const seenLiarStage = new Set(); // 이미 본 단계(판:단계:투표 회차). 새 단계로 넘어갈 때만 두구두구를 보여준다
+let liarPick = null; // 마지막 기회에서 라이어가 고른 보기
 // 롤링페이퍼에서 내가 쓰는 글: 저장된 글(받는 사람 → {body, style}), 쓰다 만 글, 넘긴 사람, 지금 쓰는 사람
 let rollMine = new Map(), rollMineFor = null;
 const rollDrafts = new Map(), rollSkipped = new Set();
@@ -1053,7 +1065,7 @@ function confetti() {
     else { ctx.clearRect(0, 0, W, H); c.style.display = 'none'; }
   })(t0);
 }
-function playReveal(q) {
+function playReveal(q, plain) { // plain: 아직 승패가 갈리지 않은 공개라 색종이는 뿌리지 않는다
   const ov = $('#overlay');
   clearTimeout(ovTimer);
   ov.classList.remove('light');
@@ -1067,7 +1079,8 @@ function playReveal(q) {
     ov.classList.remove('instant'); void ov.offsetWidth; // 걷힐 때는 부드럽게
     ov.classList.remove('show');
     ovTimer = setTimeout(() => { ov.hidden = true; ov.innerHTML = ''; ov.classList.remove('solid'); }, 260);
-    confetti(); playTada(); vibrate(150);
+    if (!plain) confetti();
+    playTada(); vibrate(150);
   }, 2700);
 }
 
@@ -1295,8 +1308,8 @@ async function enterRoom() {
   Object.assign(S, { room: null, participants: [], questions: [], online: new Set(), myVotes: {}, results: new Map() });
   resetChat();
   S.pending = null; stageHTML = ''; moreOpen.clear();
-  Object.assign(S, { liar: null, card: null, liarVote: null, liarPending: null });
-  cardOpen = false; lastLiarRound = null; seenLiarResult.clear();
+  Object.assign(S, { liar: null, card: null, liarVote: null, liarPending: null, liarOptions: null });
+  cardOpen = false; lastLiarRound = null; seenLiarStage.clear(); liarPick = null;
   Object.assign(S, { roll: null, rollPaper: null });
   resetRoll(); lastRollRound = null; seenRollOpen.clear();
   $('#app').innerHTML = `<div class="wrap"><header class="top" id="hdr"></header><main id="stage"><div class="card center" style="padding:40px">불러오는 중…</div></main></div>`;
@@ -1346,7 +1359,7 @@ async function refresh() {
     S.pending = pending;
 
     // 라이어 게임: 진행 중인 판과 내 카드. 제시어는 내 카드로만 받고, 결과가 나오기 전에는 누구도 라이어를 알 수 없다
-    let liar = null, card = S.card, liarVote = null, liarPending = null;
+    let liar = null, card = S.card, liarVote = null, liarPending = null, liarOptions = S.liarOptions;
     if (S.room.game === 'liar' && S.room.liar_round_id) {
       const lr = await sb.from('liar_rounds').select('*').eq('id', S.room.liar_round_id).maybeSingle();
       if (lr.error) throw lr.error;
@@ -1357,10 +1370,14 @@ async function refresh() {
           liarVote = await rpc('liar_my_vote', { p_token: session.token });
           if (isHost()) { try { liarPending = new Set(await rpc('liar_pending_voters', { p_token: session.token })); } catch (e) { console.error(e); } }
         }
-        if (firstLoad && liar.status === 'result') seenLiarResult.add(liar.id);
+        // 마지막 기회의 보기는 들킨 라이어에게만 내려온다
+        if (liar.status === 'guess' && card && card.role === 'liar' && (!liarOptions || liarOptions.round_id !== liar.id)) {
+          const o = await rpc('liar_guess_options', { p_token: session.token });
+          liarOptions = o ? { round_id: liar.id, category: o.category, words: o.words || [] } : null;
+        }
       }
     }
-    Object.assign(S, { liar, card: liar ? card : null, liarVote, liarPending });
+    Object.assign(S, { liar, card: liar ? card : null, liarVote, liarPending, liarOptions: liar && liar.status === 'guess' ? liarOptions : null });
     // 롤링페이퍼: 판 상태는 모두가 보고, 글은 내가 쓴 것과 (봉투가 열린 뒤) 내가 받은 것만 받는다
     let roll = null, rollPaper = S.rollPaper;
     if (S.room.game === 'rolling' && S.room.roll_round_id) {
@@ -1435,7 +1452,7 @@ function render() {
   // 라이어 게임의 새 판이 시작되면 카드는 가린 채로 시작한다
   const lr = S.room.game === 'liar' ? S.liar : null;
   const newRound = !!lr && lr.id !== lastLiarRound;
-  if ((lr ? lr.id : null) !== lastLiarRound) { lastLiarRound = lr ? lr.id : null; cardOpen = false; clearTimeout(cardTimer); }
+  if ((lr ? lr.id : null) !== lastLiarRound) { lastLiarRound = lr ? lr.id : null; cardOpen = false; clearTimeout(cardTimer); liarPick = null; }
   const rr = S.room.game === 'rolling' ? S.roll : null;
   if (S.room.game === 'rolling') loadHandFonts();
   const newRoll = !!rr && rr.id !== lastRollRound;
@@ -1449,11 +1466,17 @@ function render() {
   if (sheetKind === 'menu') renderMenu();
   if (sheetKind === 'chat') renderChatList();
 
-  if (lr && !firstLoad) {
+  const lkey = lr ? `${lr.id}:${lr.status}:${lr.vote_round || 1}` : null;
+  if (lr && !firstLoad && !seenLiarStage.has(lkey)) {
+    const acc = S.participants.find((p) => p.id === (lr.accused || [])[0]);
+    const who = acc ? `${acc.nickname}님의 정체는?` : '라이어는 누구였을까요?';
     if (newRound && lr.status === 'describe') { vibrate(80); playBlip(); }
-    if (lr.status === 'result' && !seenLiarResult.has(lr.id)) playReveal({ text: '라이어는 누구였을까요?' });
+    else if (lr.status === 'voting' && (lr.vote_round || 1) > 1) { vibrate([60, 40, 60]); playBlip(); toast('동점이에요! 동점자끼리 다시 투표해요'); }
+    else if (lr.status === 'defense') playReveal({ text: '가장 많이 지목된 사람은?' }, true);
+    else if (lr.status === 'guess') playReveal({ text: who }, true);
+    else if (lr.status === 'result') playReveal({ text: lr.liar_caught ? '마지막 기회의 결과는?' : (lr.accused || []).length === 1 ? who : '라이어는 누구였을까요?' });
   }
-  if (lr && lr.status === 'result') seenLiarResult.add(lr.id);
+  if (lkey) seenLiarStage.add(lkey);
   if (rr && !firstLoad) {
     if (newRoll && rr.status === 'writing') { vibrate(80); playBlip(); }
     if (rollOpened && rr.players.includes(session.participant_id)) playRollOpen();
@@ -1930,38 +1953,45 @@ function gameSwitchHTML() {
     `<button type="button" role="radio" aria-checked="${g === k}" class="${g === k ? 'on' : ''}" data-action="set-game" data-g="${k}">${t}</button>`).join('')}</div>`;
 }
 const liarCatLabel = () => (LIAR_CATS.find(([k]) => k === liarCat) || LIAR_CATS[0])[1];
+const LIAR_PILL = { describe: ['open', '설명 중'], voting: ['open', '투표 중'], defense: ['closed', '최후 변론'], guess: ['open', '마지막 기회'], result: ['revealed', '결과'] };
 function liarStageHTML() {
   const lr = S.liar, mine = session.participant_id;
   if (!lr) return liarLobbyHTML();
   const byId = new Map(S.participants.map((p) => [p.id, p]));
   const players = lr.players.map((id) => byId.get(id)).filter(Boolean); // 설명 순서대로, 나간 사람은 빼고
-  const label = { describe: ['open', '설명 중'], voting: ['open', '투표 중'], result: ['revealed', '결과'] }[lr.status];
-  const head = `<div class="q-head"><span class="q-label">${lr.round_no}번째 판 <em>· 주제 ${esc(lr.category)}</em></span><span class="pill ${label[0]}">${label[1]}</span></div>`;
+  const revote = lr.status === 'voting' && Array.isArray(lr.candidates) && lr.candidates.length > 0; // 동점자끼리 다시 투표하는 중
+  const label = LIAR_PILL[lr.status] || LIAR_PILL.describe;
+  // 주제는 판이 끝난 뒤에만 보여준다 (라이어는 주제도 모른 채 유추해야 한다)
+  const head = `<div class="q-head"><span class="q-label">${lr.round_no}번째 판${lr.status === 'result' && lr.category ? ` <em>· 주제 ${esc(lr.category)}</em>` : ''}</span><span class="pill ${label[0]}">${revote ? '재투표 중' : label[1]}</span></div>`;
   if (lr.status === 'result') return head + liarResultHTML(lr, byId);
+  if (lr.status === 'defense') return head + liarDefenseHTML(lr, byId);
+  if (lr.status === 'guess') return head + liarGuessHTML(lr, byId);
   if (lr.status === 'describe') {
     return head + liarCardHTML(lr) + `
       <div class="sec"><span>설명 순서</span></div>
       <ol class="order">${players.map((p, i) => `<li class="${p.id === mine ? 'me' : ''}"><b>${i + 1}</b>${emo(p.emoji)}<span>${esc(p.nickname)}</span></li>`).join('')}</ol>
       <p class="liar-note">순서대로 한 마디씩 설명해요. 다 끝나면 호스트가 투표를 열어요</p>`;
   }
-  // 투표: 라이어라고 생각하는 사람을 고른다 (본인 제외)
+  // 투표: 라이어라고 생각하는 사람을 고른다 (본인 제외). 재투표에서는 동점자만 후보다
   const n = players.length, pct = n ? Math.min(100, Math.round((lr.vote_count / n) * 100)) : 0;
-  const top = head + `<h2 class="q-text display">라이어는 누구일까요?</h2>
+  const cands = revote ? players.filter((p) => lr.candidates.includes(p.id)) : players;
+  const top = head + `<h2 class="q-text display">${revote ? '동점! 다시 투표해요' : '라이어는 누구일까요?'}</h2>
+    ${revote ? `<p class="liar-tie">${cands.map((p) => esc(p.nickname)).join(', ')}님이 같은 표를 받았어요. 이 중에서 한 명을 골라요</p>` : ''}
     <div class="progress">
       <div class="progress-top"><span>투표 현황</span><span>${lr.vote_count}/${n}명</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </div>`;
   if (!lr.players.includes(mine)) return top + liarCardHTML(lr);
-  const picks = players.filter((p) => p.id !== mine).map((p) => `
+  const picks = cands.filter((p) => p.id !== mine).map((p) => `
       <button class="pick ${S.liarVote === p.id ? 'on' : ''}" data-action="liar-vote" data-id="${p.id}">
         ${S.liarVote === p.id ? `<span class="check">${ICON.check(14, 3.2)}</span>` : ''}
         <span class="pick-emoji">${emo(p.emoji)}</span>
         <span class="pick-name">${esc(p.nickname)}</span>
       </button>`).join('');
-  const hint = S.liarVote ? `${ICON.check(16, 3)} 투표 완료! 모두 투표하면 결과가 공개돼요` : '라이어라고 생각하는 사람을 골라주세요';
+  const hint = S.liarVote ? `${ICON.check(16, 3)} 투표 완료! 모두 투표하면 가장 많이 지목된 사람이 공개돼요` : '라이어라고 생각하는 사람을 골라주세요';
   return top + `<div class="picks">${picks}</div><div class="vote-hint">${hint}</div>` + liarCardHTML(lr, true);
 }
-// 내 카드: 눌러야 보이고 잠시 뒤 저절로 가려진다. 라이어에게는 제시어가 전달되지 않는다
+// 내 카드: 눌러야 보이고 잠시 뒤 저절로 가려진다. 라이어에게는 제시어도 주제도 전달되지 않는다
 function liarCardHTML(lr, mini) {
   const c = S.card, cls = mini ? ' mini' : '';
   if (!c || c.role === 'spectator') {
@@ -1971,36 +2001,81 @@ function liarCardHTML(lr, mini) {
     return `<button class="lcard closed${cls}" data-action="card-toggle" aria-expanded="false"><span class="lc-k">내 카드</span><b class="display">눌러서 확인</b>${mini ? '' : '<small>옆 사람이 보지 않게 조심하세요</small>'}</button>`;
   }
   return c.role === 'liar'
-    ? `<button class="lcard open liar${cls}" data-action="card-toggle" aria-expanded="true"><span class="lc-k">당신은</span><b class="display">라이어</b><small>주제는 「${esc(lr.category)}」. 들키지 않게 아는 척 설명하세요</small><i>눌러서 가리기</i></button>`
-    : `<button class="lcard open${cls}" data-action="card-toggle" aria-expanded="true"><span class="lc-k">제시어</span><b class="display">${esc(c.word)}</b><small>라이어가 눈치채지 못하게 설명하세요</small><i>눌러서 가리기</i></button>`;
+    ? `<button class="lcard open liar${cls}" data-action="card-toggle" aria-expanded="true"><span class="lc-k">당신은</span><b class="display">라이어</b><small>제시어도 주제도 몰라요. 설명을 듣고 눈치껏 아는 척하세요</small><i>눌러서 가리기</i></button>`
+    : `<button class="lcard open${cls}" data-action="card-toggle" aria-expanded="true"><span class="lc-k">제시어${c.category ? ` · 주제 ${esc(c.category)}` : ''}</span><b class="display">${esc(c.word)}</b><small>라이어는 주제도 몰라요. 눈치채지 못하게 설명하세요</small><i>눌러서 가리기</i></button>`;
 }
-function liarResultHTML(lr, byId) {
-  const liar = byId.get(lr.liar_id), tally = lr.tally || {}, accused = lr.accused || [];
+// 득표 순위. 라이어 표시는 정체가 공개된 뒤에만 붙는다
+function liarTallyHTML(lr, byId) {
+  const tally = lr.tally || {};
   const rows = lr.players.map((id) => ({ p: byId.get(id), v: tally[id] || 0 })).filter((r) => r.p)
     .sort((a, b) => b.v - a.v || a.p.nickname.localeCompare(b.p.nickname, 'ko'));
   const top = rows[0]?.v || 0;
-  const why = lr.liar_caught ? '가장 많은 표를 받아 정체가 들통났어요'
+  return `
+    <div class="sec"><span>투표 결과</span></div>
+    <div class="rank">${rows.map((r, i) => `
+      <div class="rank-row">
+        <span class="n">${new Set(rows.slice(0, i + 1).map((x) => x.v)).size}</span>
+        <div class="who"><b>${emo(r.p.emoji)} ${esc(r.p.nickname)}${lr.liar_id && r.p.id === lr.liar_id ? '<span class="tag-liar">라이어</span>' : ''}</b><div class="bar"><i style="width:${top ? Math.round((r.v / top) * 100) : 0}%"></i></div></div>
+        <span class="v">${r.v}표</span>
+      </div>`).join('')}</div>`;
+}
+// 최후 변론: 가장 많이 지목된 사람만 공개된 상태. 라이어인지는 호스트가 공개할 때까지 아무도 모른다
+function liarDefenseHTML(lr, byId) {
+  const acc = byId.get((lr.accused || [])[0]);
+  const votes = acc ? (lr.tally || {})[acc.id] || 0 : 0;
+  return `
+    <div class="winner accused">
+      <div class="lc-k">가장 많이 지목된 사람</div>
+      <div class="w-emojis">${acc ? emo(acc.emoji) : ''}</div>
+      <div class="w-name display">${acc ? esc(acc.nickname) : '나간 참가자'}</div>
+      <div class="w-sub">${votes}표 · 최후 변론</div>
+    </div>
+    <p class="liar-note">${acc && acc.id === session.participant_id ? '내가 지목됐어요! 마지막으로 해명해 보세요' : `${acc ? esc(acc.nickname) + '님의 ' : ''}마지막 해명을 들어 보세요`}<br>해명이 끝나면 호스트가 정체를 공개해요</p>
+    ${liarTallyHTML(lr, byId)}${liarCardHTML(lr, true)}`;
+}
+// 마지막 기회: 들킨 라이어가 같은 주제의 단어 가운데 제시어를 고른다. 맞히면 역전승
+function liarGuessHTML(lr, byId) {
+  const liar = byId.get(lr.liar_id);
+  const banner = `
+    <div class="winner">
+      <div class="lc-k">라이어 검거!</div>
+      <div class="w-emojis">${liar ? emo(liar.emoji) : ''}</div>
+      <div class="w-name display">${liar ? esc(liar.nickname) : '나간 참가자'}</div>
+      <div class="w-sub">라이어였어요 · 하지만 마지막 기회가 있어요</div>
+    </div>`;
+  const o = S.liarOptions;
+  if (S.card?.role === 'liar' && o) {
+    return banner + `
+      <h2 class="q-text display liar-q">제시어는 무엇일까요?</h2>
+      <p class="liar-tie">주제는 「${esc(o.category)}」였어요. 맞히면 역전승이에요</p>
+      <div class="word-grid" role="radiogroup" aria-label="제시어 보기">${o.words.map((w) =>
+        `<button type="button" role="radio" aria-checked="${liarPick === w}" class="${liarPick === w ? 'on' : ''}" data-action="liar-pick" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+      <button class="btn block liar-go" data-action="liar-guess"${liarPick ? '' : ' disabled'}>${liarPick ? `「${esc(liarPick)}」 고르기` : '단어를 골라주세요'}</button>`;
+  }
+  return banner + `<p class="liar-note">${liar ? esc(liar.nickname) + '님이' : '라이어가'} 제시어를 고르고 있어요…<br>맞히면 라이어의 역전승이에요</p>${liarCardHTML(lr, true)}`;
+}
+function liarResultHTML(lr, byId) {
+  const liar = byId.get(lr.liar_id), accused = lr.accused || [];
+  const liarWon = lr.winner ? lr.winner === 'liar' : !lr.liar_caught;
+  const title = !liarWon ? '라이어 검거! 시민 승리' : lr.liar_caught ? '라이어 역전승!' : '라이어 승리!';
+  const why = lr.liar_caught
+    ? (lr.liar_guessed ? '들켰지만 마지막 기회에 제시어를 맞혔어요'
+      : lr.guess ? `마지막 기회에 「${esc(lr.guess)}」을(를) 골랐지만 틀렸어요` : '마지막 기회에 제시어를 고르지 못했어요')
     : !accused.length ? '아무도 투표하지 않아 라이어가 무사히 빠져나갔어요'
-    : accused.length > 1 ? '표가 갈려서 라이어를 한 명으로 좁히지 못했어요'
+    : accused.length > 1 ? '다시 투표해도 표가 갈려서 라이어를 잡지 못했어요'
     : `${esc(byId.get(accused[0])?.nickname || '다른 사람')}님이 대신 지목됐어요`;
   const role = S.card?.role;
-  const mine = role === 'liar' ? (lr.liar_caught ? '라이어였던 나는 졌어요' : '라이어였던 내가 이겼어요!')
-    : role === 'citizen' ? (lr.liar_caught ? '시민 팀 승리! 이겼어요' : '시민 팀 패배… 졌어요') : '';
+  const mine = role === 'liar' ? (liarWon ? '라이어였던 내가 이겼어요!' : '라이어였던 나는 졌어요')
+    : role === 'citizen' ? (liarWon ? '시민 팀 패배… 졌어요' : '시민 팀 승리! 이겼어요') : '';
   return `
-    <div class="winner ${lr.liar_caught ? '' : 'liarwin'}">
-      <div class="lc-k">${lr.liar_caught ? '라이어 검거! 시민 승리' : '라이어 승리!'}</div>
+    <div class="winner ${liarWon ? 'liarwin' : ''}">
+      <div class="lc-k">${title}</div>
       <div class="w-emojis">${liar ? emo(liar.emoji) : ''}</div>
       <div class="w-name display">${liar ? esc(liar.nickname) : '나간 참가자'}</div>
       <div class="w-sub">라이어였어요 · 제시어 「${esc(lr.word || '')}」</div>
     </div>
     <p class="liar-note">${why}${mine ? `<br>${mine}` : ''}</p>
-    <div class="sec"><span>투표 결과</span></div>
-    <div class="rank">${rows.map((r, i) => `
-      <div class="rank-row">
-        <span class="n">${new Set(rows.slice(0, i + 1).map((x) => x.v)).size}</span>
-        <div class="who"><b>${emo(r.p.emoji)} ${esc(r.p.nickname)}${r.p.id === lr.liar_id ? '<span class="tag-liar">라이어</span>' : ''}</b><div class="bar"><i style="width:${top ? Math.round((r.v / top) * 100) : 0}%"></i></div></div>
-        <span class="v">${r.v}표</span>
-      </div>`).join('')}</div>`;
+    ${liarTallyHTML(lr, byId)}`;
 }
 function liarLobbyHTML() {
   const n = S.participants.length;
@@ -2018,10 +2093,11 @@ function liarLobbyHTML() {
     <div class="card setup">
       <div class="ic-badge">${emo('😈')}</div>
       <h2 class="display">라이어 게임</h2>
-      <p>모두 같은 제시어를 받고, 한 명만 모르는 라이어가 돼요. 돌아가며 말로 설명한 뒤 라이어를 투표로 찾아요. 단어와 라이어는 자동으로 뽑혀서 호스트도 함께 할 수 있어요.</p>
+      <p>모두 같은 제시어를 받고, 한 명만 모르는 라이어가 돼요. 돌아가며 말로 설명한 뒤 라이어를 투표로 찾아요. 지목된 라이어는 제시어를 맞히면 역전할 수 있어요. 단어와 라이어는 자동으로 뽑혀서 호스트도 함께 할 수 있어요.</p>
       <label class="f">주제</label>
       <div class="cat-chips" role="radiogroup" aria-label="주제">${LIAR_CATS.map(([k, t]) =>
         `<button type="button" role="radio" aria-checked="${liarCat === k}" class="${liarCat === k ? 'on' : ''}" data-action="liar-cat" data-c="${k}">${t}</button>`).join('')}</div>
+      <p class="cat-hint">주제는 라이어에게 비밀이에요. 랜덤으로 두면 호스트도 주제를 몰라요.</p>
     </div>
     <div class="sec"><span>참가자 ${n}명</span><button class="btn ghost sm" data-action="share">${ICON.link(18)}친구 초대</button></div>${chips}`;
 }
@@ -2044,11 +2120,20 @@ function liarHostCardHTML() {
     row = stop + main({ action: 'liar-open-vote', icon: ICON.check(22, 2.4), title: '투표 시작', sub: '모두에게 투표 화면이 열려요' });
   } else if (lr.status === 'voting') {
     const need = lr.players.filter((id) => S.participants.some((p) => p.id === id)).length, left = Math.max(0, need - lr.vote_count);
-    top = `<span class="auto"><i></i>${lr.round_no}번째 판 · 투표 중</span>`;
-    body = `<p class="hc-text">${need}명이 모두 투표하면 결과가 자동으로 공개돼요.</p>`;
+    top = `<span class="auto"><i></i>${lr.round_no}번째 판 · ${(lr.vote_round || 1) > 1 ? '재투표 중' : '투표 중'}</span>`;
+    body = `<p class="hc-text">${need}명이 모두 투표하면 가장 많이 지목된 사람이 공개돼요.</p>`;
     const pend = S.liarPending ? S.participants.filter((p) => S.liarPending.has(p.id)) : [];
     if (pend.length) body += `<div class="hc-wait">아직 투표 안 함${pend.slice(0, 6).map((p) => `<span>${emo(p.emoji)} ${esc(p.nickname)}</span>`).join('')}${pend.length > 6 ? `<span>+${pend.length - 6}</span>` : ''}</div>`;
-    row = stop + main({ ghost: true, action: 'liar-close', icon: ICON.skip(22), title: '기다리지 않고 마감', sub: left ? `안 한 ${left}명은 빼고 결과를 공개해요` : '바로 결과를 공개해요' });
+    row = stop + main({ ghost: true, action: 'liar-close', icon: ICON.skip(22), title: '기다리지 않고 마감', sub: left ? `안 한 ${left}명은 빼고 마감해요` : '바로 마감해요' });
+  } else if (lr.status === 'defense') {
+    const acc = S.participants.find((p) => p.id === (lr.accused || [])[0]);
+    top = `<span class="auto"><i></i>${lr.round_no}번째 판 · 최후 변론</span>`;
+    body = `<p class="hc-text">${acc ? esc(acc.nickname) + '님의 ' : ''}해명이 끝나면 정체를 공개해 주세요.</p>`;
+    row = stop + main({ action: 'liar-reveal', icon: ICON.play(22), title: '정체 공개', sub: '라이어가 맞는지 모두에게 보여줘요' });
+  } else if (lr.status === 'guess') {
+    top = `<span class="auto"><i></i>${lr.round_no}번째 판 · 마지막 기회</span>`;
+    body = `<p class="hc-text">라이어가 제시어를 고르면 결과가 자동으로 공개돼요.</p>`;
+    row = stop + main({ ghost: true, action: 'liar-guess-skip', icon: ICON.skip(22), title: '기다리지 않고 마감', sub: '라이어가 못 맞힌 것으로 처리해요' });
   } else {
     top = `<b>${lr.round_no}번째 판 종료</b>`;
     row = side('liar-end', ICON.chevL(20, 2.2), '대기실') + start('한 판 더');
@@ -2906,8 +2991,20 @@ const actions = {
   'liar-close'(el) {
     const lr = S.liar;
     const left = lr ? lr.players.filter((id) => S.participants.some((p) => p.id === id)).length - lr.vote_count : 0;
-    if (left > 0 && !confirm(`아직 ${left}명이 투표하지 않았어요.\n기다리지 않고 결과를 공개할까요?`)) return;
+    if (left > 0 && !confirm(`아직 ${left}명이 투표하지 않았어요.\n기다리지 않고 투표를 마감할까요?`)) return;
     return hostRpc(el, 'liar_close');
+  },
+  'liar-reveal'(el) { return hostRpc(el, 'liar_reveal'); },
+  'liar-guess-skip'(el) {
+    if (!confirm('라이어가 못 맞힌 것으로 하고 결과를 공개할까요?')) return;
+    return hostRpc(el, 'liar_guess_skip');
+  },
+  'liar-pick'(el) { liarPick = el.dataset.w; renderStage(); },
+  async 'liar-guess'(el) {
+    if (!liarPick) return;
+    el.disabled = true;
+    try { await rpc('liar_guess', { p_token: session.token, p_word: liarPick }); scheduleRefresh(); }
+    catch (err) { el.disabled = false; toast(errMsg(err)); scheduleRefresh(); }
   },
   'liar-end'(el) {
     if (S.liar && S.liar.status !== 'result' && !confirm('이번 판을 끝내고 대기실로 돌아갈까요?\n이번 판의 결과는 남지 않아요.')) return;
