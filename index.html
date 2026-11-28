@@ -251,6 +251,85 @@ button.lcard:active{transform:scale(.98)}
 .winner.liarwin .lc-k,.winner.liarwin .w-sub{color:var(--cran)}
 .tag-liar{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin-left:6px;border-radius:999px;background:var(--cran);color:#fff;font-size:11px;font-weight:800;vertical-align:middle}
 .liar-note{text-align:center;margin:14px 0 0;font-size:14px;font-weight:700;color:var(--ink2)}
+/* ---- 롤링페이퍼 ---- */
+.game-seg{grid-template-columns:repeat(3,1fr)}
+.game-seg button{font-size:14px;white-space:nowrap}
+.hand1{font-family:'Nanum Pen Script','Jua',cursive}
+.hand2{font-family:'Gaegu','Jua',cursive;font-weight:700}
+.hand3{font-family:'Hi Melody','Jua',cursive}
+.hand4{font-family:'Gamja Flower','Jua',cursive}
+.rp-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink2)}
+.rp-top b{color:var(--pumpkin-d)}
+.rp-steps{display:flex;gap:5px;margin:8px 0 20px}
+.rp-steps i{flex:1;height:6px;border-radius:3px;background:var(--bg2)}
+.rp-steps i.done{background:var(--pumpkin)}
+.rp-steps i.now{background:#F2B98C}
+.rp-to{display:flex;align-items:center;gap:12px}
+.rp-av{width:54px;height:54px;flex:0 0 auto;border-radius:50%;background:var(--pumpkin-l);border:1.5px solid #F2B98C;display:grid;place-items:center;font-size:30px}
+.rp-to h2{margin:0;font-size:28px;line-height:1.2;word-break:keep-all}
+.rp-to p{margin:3px 0 0;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:5px}
+.rp-paper{position:relative;margin-top:20px;padding:32px 18px 2px;background-color:#FFFEF8;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#C7D6EA 31px,#C7D6EA 32px);border-radius:4px;box-shadow:0 1px 0 #EFE4D0,0 10px 22px rgba(73,45,20,.14)}
+.rp-tape{position:absolute;left:50%;top:-11px;width:96px;height:24px;margin-left:-48px;background:rgba(242,196,120,.72);transform:rotate(-2deg)}
+.rp-paper textarea,.rp-paper textarea:focus{display:block;width:100%;min-height:160px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none;overflow:hidden;line-height:32px;outline:none}
+.rp-paper textarea::placeholder{color:#A9B6C9}
+.rp-paper textarea.hand1{font-size:27px;color:#1F4E9C}
+.rp-paper textarea.hand2{font-size:21px;color:#A6402B}
+.rp-paper textarea.hand3{font-size:22px;color:#2F6B4F}
+.rp-paper textarea.hand4{font-size:22px;color:#2A2A2A}
+.rp-count{text-align:right;font-size:12px;line-height:32px;color:var(--ink2)}
+.rp-styles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rp-styles button{height:48px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);white-space:nowrap}
+.rp-styles button.on{background:var(--pumpkin-l);border-color:var(--pumpkin-d)}
+.rp-styles .hand1{font-size:24px;color:#1F4E9C}
+.rp-styles .hand2{font-size:19px;color:#A6402B}
+.rp-styles .hand3{font-size:20px;color:#2F6B4F}
+.rp-styles .hand4{font-size:20px;color:#2A2A2A}
+.rp-acts{margin-top:18px}
+.rp-acts .btn{flex:1;padding:0 12px}
+.rp-acts .btn.ghost{flex:0 0 112px;padding:0}
+.rp-people{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.rp-chip{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);color:var(--ink2);font-size:13px;font-weight:700;white-space:nowrap}
+.rp-chip.done{background:var(--sage-l);border-color:transparent;color:#3F5A27}
+.rp-chip.now{background:var(--pumpkin-l);border-color:var(--pumpkin-d);color:var(--pumpkin-d)}
+.rp-list{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.rp-item{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);text-align:left}
+.rp-item .e{font-size:28px;flex:0 0 auto;line-height:1}
+.rp-item .g{flex:1;min-width:0}
+.rp-item b{display:block;font-size:13px;font-weight:800;color:var(--ink2)}
+.rp-item .body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:20px;line-height:1.25;color:var(--ink);word-break:break-word}
+.rp-item .body.hand1{font-size:23px}
+.rp-item small{font-size:14px;color:var(--ink2)}
+.rp-item>svg{flex:0 0 auto;color:var(--ink2)}
+.rp-env{display:block;margin:6px auto 0;transform:rotate(-3deg)}
+.rp-wait h2{font-size:26px;margin:16px 0 8px;line-height:1.3;word-break:keep-all}
+.rp-wait p{margin:0;color:var(--ink2);line-height:1.55}
+.rp-prog{margin-top:14px;padding:18px}
+.rp-prog .rp-people{margin-top:14px}
+.rp-prog .rp-chip{height:32px}
+.rp-intro{margin:0 0 16px;font-size:14px;line-height:1.55;color:var(--ink2);text-align:center}
+.rp-board{padding:18px 14px 26px;background-color:#DDBE8F;background-image:radial-gradient(rgba(120,80,35,.22) 1px,transparent 1.3px);background-size:9px 9px;border:6px solid #B88A55;border-radius:10px;box-shadow:0 14px 28px rgba(73,45,20,.18)}
+.rp-label{display:flex;justify-content:center;margin-bottom:22px}
+.rp-label span{padding:7px 18px 6px;background:#FFFDF4;box-shadow:0 2px 4px rgba(73,45,20,.22);transform:rotate(-1.5deg);font-size:30px;line-height:1.1;color:var(--ink);text-align:center;word-break:keep-all}
+.rp-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;align-items:start}
+.rp-notes.one{grid-template-columns:minmax(0,70%);justify-content:center}
+.rp-note{position:relative;padding:24px 13px 16px;background:var(--nb);color:var(--nc);box-shadow:0 6px 10px rgba(73,45,20,.22);transform:rotate(var(--r,0deg))}
+.rp-note:nth-child(even){margin-top:14px}
+.rp-note::before{content:"";position:absolute;left:50%;top:-9px;width:54px;height:20px;margin-left:-27px;background:rgba(255,255,255,.62);box-shadow:0 1px 2px rgba(73,45,20,.14)}
+.rp-note p{margin:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.rp-note.hand1 p{font-size:24px;line-height:1.16}
+.rp-note.hand2 p{font-size:20px;line-height:1.28}
+.rp-note.hand3 p,.rp-note.hand4 p{font-size:21px;line-height:1.26}
+.rp-note.c0{--nb:#FFF1A6;--nc:#1F4E9C}
+.rp-note.c1{--nb:#FFD0DA;--nc:#8C2F2F}
+.rp-note.c2{--nb:#CDEEDB;--nc:#1F5A40}
+.rp-note.c3{--nb:#CFE4FF;--nc:#23324D}
+.rp-note.c4{--nb:#FFDDB3;--nc:#4A2F7A}
+.rp-note.c5{--nb:#E4D9FF;--nc:#8F3C0B}
+.rp-notes.play .rp-note{animation:noteIn .5s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i) * .14s + .15s)}
+@keyframes noteIn{from{opacity:0;transform:translateY(-18px) rotate(var(--r,0deg)) scale(1.08)}to{opacity:1;transform:rotate(var(--r,0deg))}}
+.rp-empty{margin:0;padding:26px 10px;text-align:center;font-size:26px;line-height:1.3;color:#5A3D1E}
+.rp-save{margin-top:22px}
+.rp-foot{margin:14px 0 0;font-size:13px;color:var(--ink2);text-align:center}
 
 /* Host card */
 .hostcard{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:12px;margin-top:10px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
@@ -282,7 +361,7 @@ button.lcard:active{transform:scale(.98)}
 
 /* Host lobby & voting finished */
 .sec .btn{flex-shrink:0}
-.ic-badge{width:44px;height:44px;border-radius:14px;background:var(--pumpkin-l);color:var(--pumpkin-d);display:grid;place-items:center}
+.ic-badge{font-size:24px;width:44px;height:44px;border-radius:14px;background:var(--pumpkin-l);color:var(--pumpkin-d);display:grid;place-items:center}
 .setup h2{font-size:24px;margin:12px 0 6px}
 .setup p{margin:0;color:var(--ink2);font-size:14px;line-height:1.55}
 .setup .btn.ghost{height:44px;font-size:14px}
@@ -477,6 +556,7 @@ button.lcard:active{transform:scale(.98)}
 <symbol id="e-face-screaming-in-fear" viewBox="0 0 32 32"><g fill="none"><path fill="#ffb02e" d="M29.998 15.999c0 7.731-4.665 13.999-14 13.999C6.665 29.998 2 23.73 2 15.998Q2 14.98 2.108 14l13.89-6l13.892 6q.108.98.108 1.999"/><path fill="#5092ff" d="M29.89 14c-.747-6.785-5.376-12-13.891-12S2.855 7.215 2.108 14z"/><path fill="#fff" d="M10.5 16a4.5 4.5 0 1 0 0-9a4.5 4.5 0 0 0 0 9m11 0a4.5 4.5 0 1 0 0-9a4.5 4.5 0 0 0 0 9"/><path fill="#bb1d80" d="M13 21a3 3 0 1 1 6 0v3a3 3 0 1 1-6 0z"/><path fill="#ff822d" d="M1 18.5v5.381c0 1.367.49 2.69 1.379 3.728l1.571 1.833a4.017 4.017 0 1 0 5.278-5.957l-4.513-3.008A1.6 1.6 0 0 1 4 19.14v-.64a1.5 1.5 0 0 0-3 0m30.065 0v5.381c0 1.367-.489 2.69-1.379 3.728l-1.57 1.833a4.017 4.017 0 1 1-5.279-5.957l4.514-3.008c.446-.298.714-.8.714-1.336V18.5a1.5 1.5 0 0 1 3 0"/></g></symbol>
 <symbol id="e-red-heart" viewBox="0 0 32 32"><g fill="none"><path fill="#f8312f" d="M6 6c4.665-2.332 8.5.5 10 2.5c1.5-2 5.335-4.832 10-2.5c6 3 4.5 10.5 0 15c-2.196 2.196-6.063 6.063-8.891 8.214a1.764 1.764 0 0 1-2.186-.041C12.33 27.08 8.165 23.165 6 21C1.5 16.5 0 9 6 6"/><path fill="#ca0b4a" d="M16 8.5v3.05c1.27-2.685 4.425-6.27 9.658-5.713c-4.51-2.03-8.195.712-9.658 2.663m-4.054-2.963C10.26 4.95 8.225 4.887 6 6C0 9 1.5 16.5 6 21c2.165 2.165 6.33 6.08 8.923 8.173a1.764 1.764 0 0 0 2.186.04q.381-.29.785-.618c-2.854-2.143-6.86-5.519-9.035-7.462c-4.957-4.431-6.61-11.815 0-14.769a9.7 9.7 0 0 1 3.087-.827"/><ellipse cx="23.477" cy="12.594" fill="#f37366" rx="2.836" ry="4.781" transform="rotate(30 23.477 12.594)"/></g></symbol>
 <symbol id="e-trophy" viewBox="0 0 32 32"><g fill="none"><path fill="#d3883e" d="M10.52 7.521a3.435 3.435 0 0 0-4.213-2.369a2 2 0 0 0-.163.046c-2.493.831-2.691 4.214-.455 5.45l4.97 2.75a.866.866 0 1 0 .838-1.516l-4.97-2.75c-.982-.543-.823-1.956.16-2.288l.005-.002l.07-.018c.899-.25 1.834.27 2.093 1.175a.866.866 0 1 0 1.666-.478m11.939.478a1.7 1.7 0 0 1 2.118-1.168l.045.011l.007.002c.981.332 1.14 1.745.158 2.288l-4.97 2.75a.866.866 0 1 0 .84 1.516l4.97-2.75c2.235-1.236 2.037-4.619-.456-5.45a2 2 0 0 0-.164-.046a3.435 3.435 0 0 0-4.213 2.37a.866.866 0 1 0 1.666.477m-5.133 9.511v-4.22h-3.34v4.22c0 .74-.33 1.45-.9 1.92l-1.92 1.6h8.98l-1.92-1.6a2.51 2.51 0 0 1-.9-1.92"/><path fill="#ffb02e" d="M15.658 16.54a6.97 6.97 0 0 1-6.97-6.97V2.71c0-.39.32-.71.71-.71h12.53c.39 0 .71.32.71.71v6.86c0 3.85-3.12 6.97-6.98 6.97"/><path fill="#6d4534" d="M22.792 21.03H8.197c-.77 0-1.423.51-1.571 1.22l-1.614 7.09c-.073.33.19.64.549.64h19.878c.359 0 .622-.31.549-.64l-1.614-7.09c-.158-.71-.812-1.22-1.582-1.22"/><path fill="#ffb02e" d="M18.383 23.96h-5.766a.625.625 0 0 0-.613.64v1.81c0 .35.268.64.613.64h5.766c.335 0 .613-.28.613-.64V24.6c0-.35-.268-.64-.613-.64"/></g></symbol>
+<symbol id="e-love-letter" viewBox="0 0 32 32"><g fill="none"><path fill="#b4acbc" d="M2 8a2 2 0 0 1 2-2h24a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path fill="#e1d8ec" d="m3.057 7.876l7.72 5.208l-.554.832L3 9.04v13.91l9.232-5.87l.536.843l-9.718 6.18a1.25 1.25 0 0 0 1.2.898h23.5a1.25 1.25 0 0 0 1.204-.914l-9.722-6.164l.536-.844L29 22.93V9.04l-7.223 4.876l-.554-.832l7.72-5.208A1.25 1.25 0 0 0 27.75 7H4.25a1.25 1.25 0 0 0-1.193.876"/><path fill="#f92f60" d="M12 9c1.694 0 2.93.919 3.55 1.51c.24.23.66.23.9 0C17.07 9.92 18.307 9 20 9c2.5 0 4 2 4 5c0 4-6.5 9-8 9s-8-5-8-9c0-3 1.5-5 4-5"/></g></symbol>
 <symbol id="e-1st-place-medal" viewBox="0 0 32 32"><g fill="none"><path fill="#0074ba" d="m18.768 11.51l-5.22-8.58c-.34-.58-.95-.93-1.62-.93h-6.59c-1.45 0-2.36 1.56-1.65 2.82a16.7 16.7 0 0 0 5.43 5.78c.76.59 1.7.91 2.67.91z"/><path fill="#00a6ed" d="M26.658 2h-6.59c-.67 0-1.28.35-1.62.93l-5.22 8.58h6.99c.97 0 1.9-.32 2.67-.91c2.25-1.46 4.11-3.44 5.43-5.78c.7-1.26-.21-2.82-1.66-2.82"/><path fill="#ffb02e" d="M15.99 30c5.545 0 10.04-4.607 10.04-10.29S21.535 9.42 15.99 9.42S5.95 14.027 5.95 19.71S10.445 30 15.99 30"/><path fill="#6d4534" d="M14.076 16.041a1 1 0 0 1 1-1H16a1 1 0 0 1 1 1V23a1 1 0 1 1-2 0v-5.962a1 1 0 0 1-.924-.997"/><path fill="#fcd53f" d="M16 28.76c-2.36 0-4.58-.94-6.24-2.65a9.1 9.1 0 0 1-2.59-6.4c0-2.42.92-4.69 2.59-6.4a8.69 8.69 0 0 1 12.49 0c3.44 3.53 3.44 9.27 0 12.8c-1.68 1.71-3.9 2.65-6.25 2.65m-.01-16.87c-1.95 0-3.91.76-5.39 2.29a7.87 7.87 0 0 0-2.23 5.53c0 2.09.79 4.05 2.23 5.53a7.48 7.48 0 0 0 5.39 2.29c2.04 0 3.95-.81 5.39-2.29c2.97-3.05 2.97-8.01 0-11.06a7.46 7.46 0 0 0-5.39-2.29"/></g></symbol>
 <symbol id="e-2nd-place-medal" viewBox="0 0 32 32"><g fill="none"><path fill="#0074ba" d="m18.768 11.51l-5.22-8.58c-.34-.58-.95-.93-1.62-.93h-6.59c-1.45 0-2.36 1.56-1.65 2.82a16.7 16.7 0 0 0 5.43 5.78c.76.59 1.7.91 2.67.91z"/><path fill="#00a6ed" d="M26.658 2h-6.59c-.67 0-1.28.35-1.62.93l-5.22 8.58h6.99c.97 0 1.9-.32 2.67-.91c2.25-1.46 4.11-3.44 5.43-5.78c.7-1.26-.21-2.82-1.66-2.82"/><path fill="#bebebe" d="M15.96 30.001c5.545 0 10.04-4.607 10.04-10.29s-4.495-10.29-10.04-10.29s-10.04 4.607-10.04 10.29s4.495 10.29 10.04 10.29"/><path fill="#e6e6e6" d="M15.96 28.761c-2.36 0-4.58-.94-6.24-2.65a9.1 9.1 0 0 1-2.59-6.4c0-2.42.92-4.69 2.59-6.4a8.69 8.69 0 0 1 12.49 0c3.44 3.53 3.44 9.27 0 12.8c-1.68 1.71-3.9 2.65-6.25 2.65m-.01-16.87c-1.95 0-3.91.76-5.39 2.29a7.87 7.87 0 0 0-2.23 5.53c0 2.09.79 4.05 2.23 5.53a7.48 7.48 0 0 0 5.39 2.29c2.04 0 3.95-.81 5.39-2.29c2.97-3.05 2.97-8.01 0-11.06a7.46 7.46 0 0 0-5.39-2.29"/><path fill="#636363" d="M17.838 23.95h-3.97a1 1 0 0 1-.91-.58a1 1 0 0 1 .13-1.07l3.3-4.05c.26-.32.14-.66.1-.76a.64.64 0 0 0-.58-.4h-.05c-.32 0-.61.15-.8.41c-.32.45-.95.56-1.41.24a1.01 1.01 0 0 1-.24-1.41c.56-.79 1.47-1.26 2.44-1.26h.13c1.02.05 1.91.66 2.33 1.59c.43.96.29 2.05-.37 2.86l-1.95 2.4h1.84c.56 0 1.01.45 1.01 1.01s-.44 1.02-1 1.02"/></g></symbol>
 <symbol id="e-3rd-place-medal" viewBox="0 0 32 32"><g fill="none"><path fill="#0074ba" d="m18.768 11.51l-5.22-8.58c-.34-.58-.95-.93-1.62-.93h-6.59c-1.45 0-2.36 1.56-1.65 2.82a16.7 16.7 0 0 0 5.43 5.78c.76.59 1.7.91 2.67.91z"/><path fill="#00a6ed" d="M26.658 2h-6.59c-.67 0-1.28.35-1.62.93l-5.22 8.58h6.99c.97 0 1.9-.32 2.67-.91c2.25-1.46 4.11-3.44 5.43-5.78c.7-1.26-.21-2.82-1.66-2.82"/><path fill="#d3883e" d="M15.99 30c5.545 0 10.04-4.607 10.04-10.29S21.535 9.42 15.99 9.42S5.95 14.027 5.95 19.71S10.445 30 15.99 30"/><path fill="#f3ad61" d="M16 28.76c-2.36 0-4.58-.94-6.24-2.65a9.1 9.1 0 0 1-2.59-6.4c0-2.42.92-4.69 2.59-6.4a8.69 8.69 0 0 1 12.49 0c3.44 3.53 3.44 9.27 0 12.8c-1.68 1.71-3.9 2.65-6.25 2.65m-.01-16.87c-1.95 0-3.91.76-5.39 2.29a7.87 7.87 0 0 0-2.23 5.53c0 2.09.79 4.05 2.23 5.53a7.48 7.48 0 0 0 5.39 2.29c2.04 0 3.95-.81 5.39-2.29c2.97-3.05 2.97-8.01 0-11.06a7.46 7.46 0 0 0-5.39-2.29"/><path fill="#402a32" d="m17.402 18.275l1.048-1.81a.98.98 0 0 0 0-.977a.97.97 0 0 0-.844-.488h-3.092a.977.977 0 0 0 0 1.953h1.403l-.752 1.311a.96.96 0 0 0-.214.6c0 .54.438.977.977.977c.61 0 1.108.498 1.108 1.108s-.498 1.109-1.108 1.109c-.468 0-.885-.295-1.038-.733a.975.975 0 0 0-1.24-.59a.966.966 0 0 0-.59 1.241A3.06 3.06 0 0 0 15.928 24a3.053 3.053 0 0 0 3.05-3.05a3.07 3.07 0 0 0-1.576-2.675"/></g></symbol>
@@ -526,6 +606,7 @@ const LS_NICK = 'tg-awards-nick';
 const LS_SOUND = 'tg-awards-sound';
 const LS_GENDER = 'tg-awards-gender';
 const LS_LIAR_CAT = 'tg-awards-liar-cat';
+const LS_ROLL_STYLE = 'tg-awards-roll-style';
 // 라이어 게임 주제. 단어 목록은 서버에만 있고, 서버가 단어와 라이어를 뽑는다
 const LIAR_CATS = [['random', '랜덤'], ['음식', '음식'], ['동물', '동물'], ['장소', '장소'], ['직업', '직업'], ['물건', '물건'], ['스포츠', '스포츠']];
 const LS_CHAT_READ = 'tg-awards-chat-read';
@@ -579,6 +660,7 @@ const EMO = {
   '😱': ['face-screaming-in-fear', '깜짝'],
   '❤': ['red-heart', '하트'],
   '🏆': ['trophy', '트로피'],
+  '💌': ['love-letter', '편지'],
   '🥇': ['1st-place-medal', '금메달'],
   '🥈': ['2nd-place-medal', '은메달'],
   '🥉': ['3rd-place-medal', '동메달'],
@@ -747,14 +829,18 @@ const ERRORS = {
   TOO_FAST: '메시지를 너무 빨리 보내고 있어요. 잠시 후 다시 보내주세요',
   NO_QUESTIONS: '시작할 질문이 없어요. 질문을 먼저 추가해주세요',
   BAD_GENDER: '성별을 골라주세요',
-  NEED_3: '라이어 게임은 3명 이상 모여야 시작할 수 있어요',
+  NEED_3: '3명 이상 모여야 시작할 수 있어요',
+  ROLL_CLOSED: '이미 봉투가 열렸어요',
+  ROLL_BAD_TARGET: '이 사람에게는 쓸 수 없어요',
+  ROLL_TOO_LONG: '120자까지 쓸 수 있어요',
   NOT_PLAYER: '이번 판은 관전 중이에요. 다음 판부터 함께해요',
 };
 
 /* ================= State ================= */
 let session = null; // { token, participant_id, room_id, code }
 const S = { room: null, participants: [], questions: [], online: new Set(), myVotes: {}, results: new Map(), pending: null,
-  liar: null, card: null, liarVote: null, liarPending: null }; // 라이어 게임: 진행 중인 판, 내 카드, 내 투표, 아직 투표 안 한 사람(호스트만)
+  liar: null, card: null, liarVote: null, liarPending: null, // 라이어 게임: 진행 중인 판, 내 카드, 내 투표, 아직 투표 안 한 사람(호스트만)
+  roll: null, rollPaper: null }; // 롤링페이퍼: 진행 중인 판, (열린 뒤) 내가 받은 쪽지
 let channel = null;
 let firstLoad = true;
 let seenRevealed = new Set();
@@ -771,6 +857,13 @@ let liarCat = LIAR_CATS.some(([k]) => k === lsGet(LS_LIAR_CAT)) ? lsGet(LS_LIAR_
 let cardOpen = false, cardTimer = null; // 내 카드를 펼쳐 보고 있는지 (잠시 뒤 저절로 닫힌다)
 let lastLiarRound = null;
 const seenLiarResult = new Set();
+// 롤링페이퍼에서 내가 쓰는 글: 저장된 글(받는 사람 → {body, style}), 쓰다 만 글, 넘긴 사람, 지금 쓰는 사람
+let rollMine = new Map(), rollMineFor = null;
+const rollDrafts = new Map(), rollSkipped = new Set();
+let rollTarget = null; // 받는 사람 id | 'review'(다 쓰고 훑어보기) | null(다음 사람 자동)
+let rollStyle = Math.min(4, Math.max(1, +lsGet(LS_ROLL_STYLE) || 1));
+let lastRollRound = null;
+const seenRollOpen = new Set();
 let ovTimer = null;
 let soundOn = lsGet(LS_SOUND) !== 'off';
 // msgs: 서버에 저장된 메시지(id 오름차순), pending: 전송 중인 내 메시지
@@ -866,6 +959,8 @@ const ICON = Object.fromEntries(Object.entries({
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   share: '<path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
   download: '<path d="M12 4v11M8 11l4 4 4-4M5 19h14"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',
 }).map(([k, d]) => [k, (s, w) => svg(d, s, w)]));
 
 // 이모지 문자를 SVG로. 목록에 없는 문자는 그대로 보여준다
@@ -1202,6 +1297,8 @@ async function enterRoom() {
   S.pending = null; stageHTML = ''; moreOpen.clear();
   Object.assign(S, { liar: null, card: null, liarVote: null, liarPending: null });
   cardOpen = false; lastLiarRound = null; seenLiarResult.clear();
+  Object.assign(S, { roll: null, rollPaper: null });
+  resetRoll(); lastRollRound = null; seenRollOpen.clear();
   $('#app').innerHTML = `<div class="wrap"><header class="top" id="hdr"></header><main id="stage"><div class="card center" style="padding:40px">불러오는 중…</div></main></div>`;
   await refresh();
   if (!session) return;
@@ -1264,6 +1361,26 @@ async function refresh() {
       }
     }
     Object.assign(S, { liar, card: liar ? card : null, liarVote, liarPending });
+    // 롤링페이퍼: 판 상태는 모두가 보고, 글은 내가 쓴 것과 (봉투가 열린 뒤) 내가 받은 것만 받는다
+    let roll = null, rollPaper = S.rollPaper;
+    if (S.room.game === 'rolling' && S.room.roll_round_id) {
+      const rr = await sb.from('roll_rounds').select('*').eq('id', S.room.roll_round_id).maybeSingle();
+      if (rr.error) throw rr.error;
+      roll = rr.data;
+      if (roll && roll.players.includes(session.participant_id)) {
+        if (rollMineFor !== roll.id) {
+          const rows = await rpc('roll_my_notes', { p_token: session.token });
+          resetRoll();
+          rollMine = new Map((rows || []).map((n) => [n.target_id, { body: n.body, style: n.style }]));
+          rollMineFor = roll.id;
+        }
+        if (roll.status === 'open' && (!rollPaper || rollPaper.id !== roll.id)) {
+          rollPaper = { id: roll.id, notes: (await rpc('roll_my_paper', { p_token: session.token })) || [] };
+        }
+      }
+      if (roll && firstLoad && roll.status === 'open') seenRollOpen.add(roll.id);
+    }
+    Object.assign(S, { roll, rollPaper: roll && roll.status === 'open' ? rollPaper : null });
     if (S.questions.some((x) => x.status === 'revealed')) {
       const rows = await rpc('get_revealed_results', { p_room_id: rid });
       const m = new Map();
@@ -1291,6 +1408,7 @@ function subscribe() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'questions', filter: 'room_id=eq.' + rid }, scheduleRefresh)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: 'room_id=eq.' + rid }, scheduleRefresh)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'liar_rounds', filter: 'room_id=eq.' + rid }, scheduleRefresh)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'roll_rounds', filter: 'room_id=eq.' + rid }, scheduleRefresh)
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'participants' }, scheduleRefresh)
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'questions' }, scheduleRefresh)
     .on('presence', { event: 'sync' }, () => {
@@ -1318,6 +1436,12 @@ function render() {
   const lr = S.room.game === 'liar' ? S.liar : null;
   const newRound = !!lr && lr.id !== lastLiarRound;
   if ((lr ? lr.id : null) !== lastLiarRound) { lastLiarRound = lr ? lr.id : null; cardOpen = false; clearTimeout(cardTimer); }
+  const rr = S.room.game === 'rolling' ? S.roll : null;
+  if (S.room.game === 'rolling') loadHandFonts();
+  const newRoll = !!rr && rr.id !== lastRollRound;
+  lastRollRound = rr ? rr.id : null;
+  const rollOpened = !!rr && rr.status === 'open' && !seenRollOpen.has(rr.id);
+  if (rr && rr.status === 'open') seenRollOpen.add(rr.id);
   renderHeader();
   renderStage();
   renderDock();
@@ -1330,6 +1454,10 @@ function render() {
     if (lr.status === 'result' && !seenLiarResult.has(lr.id)) playReveal({ text: '라이어는 누구였을까요?' });
   }
   if (lr && lr.status === 'result') seenLiarResult.add(lr.id);
+  if (rr && !firstLoad) {
+    if (newRoll && rr.status === 'writing') { vibrate(80); playBlip(); }
+    if (rollOpened && rr.players.includes(session.participant_id)) playRollOpen();
+  }
 
   const cur = currentQuestion(), ph = S.room.phase;
   const openId = ph === 'question' && cur && cur.status === 'open' ? cur.id : null;
@@ -1372,16 +1500,22 @@ function renderStage() {
   const cur = currentQuestion(), ph = S.room.phase;
   let html;
   if (S.room.game === 'liar') html = liarStageHTML();
+  else if (S.room.game === 'rolling') html = rollStageHTML();
   else if (ph === 'summary') html = summaryHTML();
   else if (ph === 'finished') html = finishedHTML();
   else if ((ph === 'question' || ph === 'results') && cur) html = questionHTML(cur);
   else html = lobbyHTML();
   if (html === stageHTML) return; // 내용이 같으면 다시 그리지 않음 (입력 중인 글자 보호)
-  const inp = $('#lobby-q');
-  const keep = inp && { v: inp.value, f: document.activeElement === inp };
+  // 쓰던 글과 커서는 다시 그린 뒤에도 그대로 둔다
+  const keep = ['lobby-q', 'roll-text'].map((id) => { const el = document.getElementById(id); return el && { id, v: el.value, f: document.activeElement === el, a: el.selectionStart, b: el.selectionEnd, t: el.dataset.id }; }).filter(Boolean);
   st.innerHTML = stageHTML = html;
-  const now = $('#lobby-q');
-  if (keep && now) { now.value = keep.v; if (keep.f) now.focus(); }
+  syncRollText();
+  for (const k of keep) {
+    const el = document.getElementById(k.id);
+    if (!el || el.dataset.id !== k.t) continue;
+    if (k.id === 'lobby-q') el.value = k.v;
+    if (k.f) { el.focus(); try { el.setSelectionRange(k.a, k.b); } catch {} }
+  }
 }
 function personChip(p) {
   const on = S.online.has(p.id);
@@ -1741,27 +1875,29 @@ async function renderResultImage() {
   return new Promise((res) => canvas.toBlob(res, 'image/png'));
 }
 let exportUrl = null, exportFile = null;
-async function openExportImage(el) {
+const fileSafe = (str) => String(str).replace(/[\\/:*?"<>|]/g, '').trim();
+const openExportImage = (el) => openImageSheet(el, renderResultImage, `${fileSafe(S.room.name) || '어워즈'} 결과.png`, '결과 이미지', '최종 결과 이미지', '이미지를 만들지 못했어요. 텍스트 복사를 이용해 주세요');
+const openRollImage = (el) => openImageSheet(el, renderRollImage, `${fileSafe(S.room.name) || '롤링페이퍼'} 롤링페이퍼 - ${fileSafe(me()?.nickname || '나')}.png`, '내 롤링페이퍼', '나에게 온 쪽지를 모은 이미지', '이미지를 만들지 못했어요. 화면을 캡처해 주세요');
+async function openImageSheet(el, make, name, title, alt, failMsg) {
   el.disabled = true;
   try {
-    const blob = await renderResultImage();
+    const blob = await make();
     if (!blob) throw new Error('empty image');
     if (exportUrl) URL.revokeObjectURL(exportUrl);
     exportUrl = URL.createObjectURL(blob);
-    const name = `${S.room.name.replace(/[\\/:*?"<>|]/g, '').trim() || '어워즈'} 결과.png`;
     exportFile = new File([blob], name, { type: 'image/png' });
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [exportFile] }));
     openSheet('export', `
-      <div class="sheet-h"><h3 class="display">결과 이미지</h3><button class="icon-btn" data-action="close-sheet" aria-label="닫기">${ICON.x(18, 2.4)}</button></div>
+      <div class="sheet-h"><h3 class="display">${title}</h3><button class="icon-btn" data-action="close-sheet" aria-label="닫기">${ICON.x(18, 2.4)}</button></div>
       <div class="row">
         ${canShare ? `<button class="btn" data-action="export-share">${ICON.share(18)}공유하기</button>` : ''}
         <a class="btn ${canShare ? 'ghost' : ''}" href="${exportUrl}" download="${esc(name)}">${ICON.download(18)}저장하기</a>
       </div>
       <p class="hint export-note">버튼이 안 되면 아래 이미지를 길게 눌러 저장하세요</p>
-      <img class="export-img" src="${exportUrl}" alt="최종 결과 이미지">`);
+      <img class="export-img" src="${exportUrl}" alt="${alt}">`);
   } catch (e) {
     console.error(e);
-    toast('이미지를 만들지 못했어요. 텍스트 복사를 이용해 주세요');
+    toast(failMsg);
   } finally { el.disabled = false; }
 }
 async function copyResultText() {
@@ -1790,7 +1926,7 @@ function nextDraft() {
 // 대기실에서 호스트가 고르는 게임. 진행 중에는 바꿀 수 없다
 function gameSwitchHTML() {
   const g = S.room.game || 'awards';
-  return `<div class="seg game-seg" role="radiogroup" aria-label="게임 선택">${[['awards', '어워즈'], ['liar', '라이어 게임']].map(([k, t]) =>
+  return `<div class="seg game-seg" role="radiogroup" aria-label="게임 선택">${[['awards', '어워즈'], ['liar', '라이어 게임'], ['rolling', '롤링페이퍼']].map(([k, t]) =>
     `<button type="button" role="radio" aria-checked="${g === k}" class="${g === k ? 'on' : ''}" data-action="set-game" data-g="${k}">${t}</button>`).join('')}</div>`;
 }
 const liarCatLabel = () => (LIAR_CATS.find(([k]) => k === liarCat) || LIAR_CATS[0])[1];
@@ -1920,8 +2056,276 @@ function liarHostCardHTML() {
   return `<div class="hostcard"><div class="hc-top">${top}<small>호스트 전용</small></div>${body}<div class="hc-row">${row}</div></div>`;
 }
 
+/* ================= Rolling paper ================= */
+const HANDS = [[1, '또박또박'], [2, '동글동글'], [3, '살랑살랑'], [4, '삐뚤빼뚤']]; // 글씨체 번호는 서버에 저장되는 값
+const ROLL_MAX = 120;
+const ROLL_ROT = [-2.5, 2, 1.5, -3, -1.5, 3];
+const ROLL_COLORS = [['#FFF1A6', '#1F4E9C'], ['#FFD0DA', '#8C2F2F'], ['#CDEEDB', '#1F5A40'], ['#CFE4FF', '#23324D'], ['#FFDDB3', '#4A2F7A'], ['#E4D9FF', '#8F3C0B']];
+const ENVELOPE = (w) => `<svg class="rp-env" role="img" aria-label="밀랍으로 봉한 편지 봉투" width="${w}" height="${Math.round(w * 158 / 220)}" viewBox="0 0 220 158"><rect x="6" y="14" width="208" height="136" rx="6" fill="#FFFDF4" stroke="#D9B58A" stroke-width="2.5"/><path d="M8 148l72-60M212 148l-72-60" fill="none" stroke="#E6CFA9" stroke-width="2.5" stroke-linecap="round"/><path d="M8 18l92 72c6 4.5 14 4.5 20 0l92-72" fill="#FFF6E4" stroke="#D9B58A" stroke-width="2.5" stroke-linejoin="round"/><circle cx="110" cy="96" r="23" fill="#B84E0F"/><circle cx="110" cy="96" r="17.5" fill="none" stroke="#E0661B" stroke-width="2"/><path d="M110 107c-7-5-10.5-8.3-10.5-12.2 0-2.9 2.2-4.8 4.6-4.8 2.1 0 3.8 1.1 5.9 3.6 2.1-2.5 3.8-3.6 5.9-3.6 2.4 0 4.6 1.9 4.6 4.8 0 3.9-3.5 7.2-10.5 12.2z" fill="#FFEFE2"/></svg>`;
+let handFontsAsked = false;
+function loadHandFonts() { // 손글씨 글꼴은 롤링페이퍼를 할 때만 받는다
+  if (handFontsAsked) return;
+  handFontsAsked = true;
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@700&family=Hi+Melody&family=Gamja+Flower&display=swap';
+  document.head.appendChild(l);
+}
+function resetRoll() { rollMine = new Map(); rollMineFor = null; rollDrafts.clear(); rollSkipped.clear(); rollTarget = null; }
+// 이번 판에서 내가 글을 남길 사람들: 판에 들어 있고 아직 방에 있는, 나를 뺀 참가자
+const rollTargets = () => (S.roll ? S.participants.filter((p) => p.id !== session.participant_id && S.roll.players.includes(p.id)) : []);
+const rollAlive = (rr) => rr.players.filter((id) => S.participants.some((p) => p.id === id));
+// after 다음부터 돌면서 아직 안 쓴 사람을 찾는다. 없으면 훑어보기 화면
+function rollNext(targets, after) {
+  const i = targets.findIndex((p) => p.id === after);
+  const next = [...targets.slice(i + 1), ...targets.slice(0, i + 1)].find((p) => !rollMine.has(p.id) && !rollSkipped.has(p.id));
+  return next ? next.id : 'review';
+}
+function rollOpenTarget(id) { rollTarget = id; const n = rollMine.get(id); if (n) rollStyle = n.style; }
+// 글 쓰는 칸의 내용은 HTML에 넣지 않고 여기서 채운다 (다시 그려져도 쓰던 글이 남도록)
+function syncRollText() {
+  const ta = $('#roll-text'); if (!ta) return;
+  const id = ta.dataset.id;
+  const v = rollDrafts.has(id) ? rollDrafts.get(id) : (rollMine.get(id)?.body || '');
+  if (ta.value !== v) ta.value = v;
+  rollCount(ta);
+}
+function rollCount(ta) {
+  const c = $('#roll-count'); if (c) c.textContent = ta.value.length;
+  ta.style.height = 'auto'; ta.style.height = Math.max(160, Math.ceil(ta.scrollHeight / 32) * 32) + 'px';
+}
+function rollStageHTML() {
+  const rr = S.roll, mine = session.participant_id;
+  if (!rr) return rollLobbyHTML();
+  const player = rr.players.includes(mine);
+  if (rr.status === 'open') {
+    return player ? rollBoardHTML()
+      : `<div class="card center wait"><div class="big-emoji">${emo('💌')}</div><h2 class="display">봉투가 열렸어요</h2><p>모두 자기에게 온 쪽지를 읽고 있어요.<br>다음 판부터 함께 쓸 수 있어요</p></div>`;
+  }
+  if (!player) {
+    return `<div class="card center wait"><div class="big-emoji">${emo('💌')}</div><h2 class="display">롤링페이퍼 쓰는 중</h2><p>이번 판은 구경만 해요.<br>다음 판부터 함께 쓸 수 있어요</p></div>` + rollProgressHTML(rr);
+  }
+  if (rr.done.includes(mine)) return rollWaitHTML(rr);
+  const targets = rollTargets();
+  if (rollTarget !== 'review' && !targets.some((p) => p.id === rollTarget)) rollOpenTarget(rollNext(targets, null));
+  return rollTarget === 'review' ? rollReviewHTML(targets) : rollWriteHTML(targets, targets.find((p) => p.id === rollTarget));
+}
+function rollWriteHTML(targets, p) {
+  const saved = rollMine.has(p.id);
+  const written = targets.filter((t) => rollMine.has(t.id)).length;
+  const more = targets.some((t) => t.id !== p.id && !rollMine.has(t.id) && !rollSkipped.has(t.id));
+  const chip = (t) => `<button type="button" class="rp-chip${t.id === p.id ? ' now' : rollMine.has(t.id) ? ' done' : ''}" data-action="roll-go" data-id="${t.id}"${t.id === p.id ? ' aria-current="true"' : ''}>${rollMine.has(t.id) ? ICON.check(14, 3) : ''}${esc(t.nickname)}</button>`;
+  return `
+    <div class="rp-top"><span>${targets.length}명에게 한 마디씩</span><span><b>${written}</b> / ${targets.length}</span></div>
+    <div class="rp-steps" aria-hidden="true">${targets.map((t) => `<i class="${t.id === p.id ? 'now' : rollMine.has(t.id) ? 'done' : ''}"></i>`).join('')}</div>
+    <div class="rp-to"><span class="rp-av">${emo(p.emoji)}</span><div><h2 class="display">${esc(p.nickname)}에게</h2><p>${ICON.lock(14, 2.2)}누가 썼는지는 아무도 몰라요</p></div></div>
+    <div class="rp-paper"><span class="rp-tape" aria-hidden="true"></span>
+      <textarea id="roll-text" data-id="${p.id}" class="hand${rollStyle}" maxlength="${ROLL_MAX}" rows="5" placeholder="${esc(p.nickname)}에게 하고 싶은 말을 적어 보세요" aria-label="${esc(p.nickname)}에게 남길 말"></textarea>
+      <div class="rp-count"><span id="roll-count">0</span> / ${ROLL_MAX}</div>
+    </div>
+    <label class="f" id="rp-style-l">글씨체</label>
+    <div class="rp-styles" role="radiogroup" aria-labelledby="rp-style-l">${HANDS.map(([n, t]) =>
+      `<button type="button" role="radio" aria-checked="${rollStyle === n}" class="hand${n}${rollStyle === n ? ' on' : ''}" data-action="roll-style" data-s="${n}">${t}</button>`).join('')}</div>
+    <div class="row rp-acts">
+      <button class="btn ghost" data-action="roll-skip">${saved ? '그대로 두기' : '나중에 쓰기'}</button>
+      <button class="btn" data-action="roll-save">${more ? '남기고 다음 사람' : '남기고 마무리'}${ICON.chevR(18, 2.4)}</button>
+    </div>
+    <div class="rp-people">${targets.map(chip).join('')}<button type="button" class="rp-chip" data-action="roll-review">${ICON.list(14, 2.4)}전체 보기</button></div>`;
+}
+function rollReviewHTML(targets) {
+  const written = targets.filter((t) => rollMine.has(t.id)).length;
+  const item = (t) => {
+    const n = rollMine.get(t.id);
+    return `<button class="rp-item" data-action="roll-go" data-id="${t.id}"><span class="e">${emo(t.emoji)}</span><span class="g"><b>${esc(t.nickname)}에게</b>${n ? `<span class="body hand${n.style}">${esc(n.body)}</span>` : '<small>아직 안 썼어요 · 눌러서 쓰기</small>'}</span>${ICON.chevR(18, 2.2)}</button>`;
+  };
+  return `
+    <div class="card center rp-wait">
+      <div class="big-emoji">${emo('💌')}</div>
+      <h2 class="display">${written === targets.length ? '모두에게 다 썼어요!' : `${targets.length}명 중 ${written}명에게 썼어요`}</h2>
+      <p>봉투에 넣으면 모두 다 쓸 때까지 기다려요.<br>그 전에는 언제든 고칠 수 있어요</p>
+    </div>
+    <div class="rp-list">${targets.map(item).join('')}</div>
+    <button class="btn block" data-action="roll-done">${ICON.check(20, 2.6)}다 썼어요 · 봉투에 넣기</button>`;
+}
+// 누가 다 썼는지만 보여준다. 내용과 받는 사람은 어디에도 나오지 않는다
+function rollProgressHTML(rr) {
+  const alive = rollAlive(rr), done = alive.filter((id) => rr.done.includes(id)).length;
+  const chips = S.participants.filter((p) => alive.includes(p.id)).map((p) => {
+    const d = rr.done.includes(p.id), n = Math.min(alive.length - 1, +(rr.progress || {})[p.id] || 0);
+    return `<span class="rp-chip${d ? ' done' : ''}">${d ? ICON.check(14, 3) : ''}${esc(p.nickname)}${p.id === session.participant_id ? ' (나)' : ''}${d ? '' : ` · ${n}/${alive.length - 1} 쓰는 중`}</span>`;
+  }).join('');
+  return `<div class="card rp-prog"><div class="progress-top"><span>다 쓴 사람</span><span>${done} / ${alive.length}명</span></div><div class="bar"><i style="width:${alive.length ? Math.round((done / alive.length) * 100) : 0}%"></i></div><div class="rp-people">${chips}</div></div>`;
+}
+function rollWaitHTML(rr) {
+  return `
+    <div class="card center rp-wait">${ENVELOPE(200)}<h2 class="display">내 롤링페이퍼가<br>채워지는 중이에요</h2><p>모두 다 쓰면 봉투가 한꺼번에 열려요</p></div>
+    ${rollProgressHTML(rr)}
+    <button class="btn ghost block" style="margin-top:14px" data-action="roll-reopen">${ICON.pen(18)}내가 쓴 글 다시 보기·고치기</button>`;
+}
+function rollBoardHTML() {
+  const notes = S.rollPaper ? S.rollPaper.notes : [], m = me();
+  const body = notes.length
+    ? `<div class="rp-notes${notes.length === 1 ? ' one' : ''}">${notes.map((n, i) =>
+      `<div class="rp-note c${i % 6} hand${n.style}" style="--r:${ROLL_ROT[i % 6]}deg;--i:${i}"><p>${esc(n.body)}</p></div>`).join('')}</div>`
+    : `<p class="rp-empty hand1">이번 판에는 쪽지가 도착하지 않았어요</p>`;
+  return `
+    <p class="rp-intro">${notes.length ? `${notes.length}명이 익명으로 남긴 글이에요. 나만 볼 수 있어요.` : '나만 볼 수 있는 내 롤링페이퍼예요.'}</p>
+    <div class="rp-board"><div class="rp-label"><span class="hand1">${esc(m ? m.nickname : '나')}에게 온 쪽지${notes.length ? ` ${notes.length}장` : ''}</span></div>${body}</div>
+    ${notes.length ? `<button class="btn ghost block rp-save" data-action="roll-image">${ICON.image(18)}이미지로 저장</button>` : ''}
+    <p class="rp-foot">누가 썼는지는 끝까지 공개되지 않아요</p>`;
+}
+function rollLobbyHTML() {
+  const n = S.participants.length;
+  const chips = `<div class="people">${S.participants.map(personChip).join('')}</div>`;
+  if (!isHost()) {
+    return `
+    <div class="card center lobby">
+      <div class="big-emoji bob">${emo('💌')}</div>
+      <h2 class="display">롤링페이퍼</h2>
+      <p>서로에게 익명으로 한 마디씩 남겨요.<br>호스트가 시작하면 쓰는 화면이 나와요</p>
+    </div>
+    <div class="sec"><span>참가자 ${n}명</span></div>${chips}`;
+  }
+  return `${gameSwitchHTML()}
+    <div class="card setup">
+      <div class="ic-badge">${emo('💌')}</div>
+      <h2 class="display">롤링페이퍼</h2>
+      <p>나를 뺀 모든 사람에게 한 마디씩 익명으로 남겨요. 모두 다 쓰면 봉투가 열리고, 각자 자기에게 온 쪽지만 볼 수 있어요. 누가 썼는지는 호스트도 볼 수 없어요.</p>
+    </div>
+    <div class="sec"><span>참가자 ${n}명</span><button class="btn ghost sm" data-action="share">${ICON.link(18)}친구 초대</button></div>${chips}`;
+}
+function rollHostCardHTML() {
+  const rr = S.roll, n = S.participants.length;
+  const side = (action, icon, text, attrs = '') => `<button class="hc-side" data-action="${action}"${attrs}>${icon}${text}</button>`;
+  const main = (o) => `<button class="hc-main${o.ghost ? ' ghost' : ''}"${o.action ? ` data-action="${o.action}"` : ' disabled'}>${o.icon || ''}<span class="t"><b>${o.title}</b><small>${o.sub}</small></span>${o.action && !o.ghost ? ICON.chevR(18, 2.4) : ''}</button>`;
+  const start = (title) => (n >= 3
+    ? main({ action: 'roll-start', icon: ICON.play(22), title, sub: `나를 뺀 ${n - 1}명에게 한 마디씩` })
+    : main({ icon: ICON.play(22), title, sub: '3명 이상 모이면 시작할 수 있어요' }));
+  let top, body = '', row;
+  if (!rr) {
+    top = `<b>롤링페이퍼 · ${n}명 입장</b>`;
+    row = side('host-panel', ICON.list(20), '참가자', ' data-tab="p"') + start('롤링페이퍼 시작');
+  } else if (rr.status === 'writing') {
+    const alive = rollAlive(rr), left = S.participants.filter((p) => alive.includes(p.id) && !rr.done.includes(p.id));
+    top = `<span class="auto"><i></i>${rr.round_no}번째 판 · 쓰는 중</span>`;
+    body = `<p class="hc-text">${alive.length}명이 모두 다 쓰면 봉투가 자동으로 열려요.</p>`;
+    if (left.length) body += `<div class="hc-wait">아직 쓰는 중${left.slice(0, 6).map((p) => `<span>${emo(p.emoji)} ${esc(p.nickname)}</span>`).join('')}${left.length > 6 ? `<span>+${left.length - 6}</span>` : ''}</div>`;
+    row = side('roll-end', ICON.x(20, 2.2), '그만하기') + main({ ghost: true, action: 'roll-open', icon: ICON.skip(22), title: '기다리지 않고 열기', sub: left.length ? `아직 ${left.length}명이 쓰는 중이에요` : '바로 열어요' });
+  } else {
+    top = `<b>${rr.round_no}번째 판 · 봉투 열림</b>`;
+    row = side('roll-end', ICON.chevL(20, 2.2), '대기실') + start('한 판 더');
+  }
+  return `<div class="hostcard"><div class="hc-top">${top}<small>호스트 전용</small></div>${body}<div class="hc-row">${row}</div></div>`;
+}
+// 봉투가 열리는 순간 잠깐 보여주는 화면. 걷히면 쪽지가 하나씩 붙는다
+function playRollOpen() {
+  const ov = $('#overlay');
+  clearTimeout(ovTimer);
+  ov.classList.remove('solid');
+  ov.innerHTML = `<div class="iv">${ENVELOPE(180)}<h2 class="display" style="margin-top:20px">봉투가 열렸어요!</h2><p>나에게 온 쪽지를 확인해 보세요</p></div>`;
+  ov.classList.add('light', 'instant', 'show');
+  ov.hidden = false;
+  vibrate([30, 60, 30]);
+  ovTimer = setTimeout(() => {
+    ov.classList.remove('instant'); void ov.offsetWidth;
+    ov.classList.remove('show');
+    ovTimer = setTimeout(() => { ov.hidden = true; ov.innerHTML = ''; ov.classList.remove('light'); }, 260);
+    $('#stage .rp-notes')?.classList.add('play');
+    playTada(); vibrate(120);
+  }, 1700);
+}
+// 내 보드를 PNG 한 장으로 그린다 (가로 1170px)
+async function renderRollImage() {
+  const notes = S.rollPaper ? S.rollPaper.notes : [], m = me();
+  const W = 390, SCALE = 3, PAD = 16, BORDER = 6, IN = 14, GAP = 14;
+  const SANS = "Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif";
+  const HAND = { 1: ["'Nanum Pen Script'", 400, 24, 1.16], 2: ['Gaegu', 700, 20, 1.28], 3: ["'Hi Melody'", 400, 21, 1.26], 4: ["'Gamja Flower'", 400, 21, 1.26] };
+  const font = (s, px) => `${HAND[s][1]} ${px || HAND[s][2]}px ${HAND[s][0]}, Jua, ${SANS}`;
+  const title = `${m ? m.nickname : '나'}에게 온 쪽지 ${notes.length}장`;
+  try { // 쓰인 글자가 든 글꼴 조각까지 받아 둔다 (너무 오래 걸리면 그냥 그린다)
+    await Promise.race([
+      Promise.all([1, 2, 3, 4].map((s) => document.fonts.load(font(s), title + notes.filter((n) => n.style === s).map((n) => n.body).join('')))),
+      new Promise((res) => setTimeout(res, 4000)),
+    ]);
+  } catch {}
+  const probe = document.createElement('canvas').getContext('2d');
+  const width = (str, f) => { probe.font = f; return probe.measureText(str).width; };
+  const wrap = (str, f, max) => { // 줄바꿈은 그대로, 긴 줄은 띄어쓰기(안 되면 글자) 단위로 나눈다
+    const out = [];
+    for (const para of String(str).split('\n')) {
+      let line = '';
+      for (const part of para.split(/(\s+)/)) {
+        if (width(line + part, f) <= max) { line += part; continue; }
+        if (line.trim()) out.push(line.trimEnd());
+        let w = part.trimStart();
+        while (width(w, f) > max) {
+          let i = w.length;
+          while (i > 1 && width(w.slice(0, i), f) > max) i--;
+          out.push(w.slice(0, i)); w = w.slice(i);
+        }
+        line = w;
+      }
+      out.push(line.trimEnd());
+    }
+    return out;
+  };
+  // 자리 잡기: 화면과 같은 2열, 오른쪽 열은 살짝 내려서 붙인다
+  const boardW = W - PAD * 2, innerX = PAD + BORDER + IN, innerW = boardW - (BORDER + IN) * 2;
+  const one = notes.length === 1, noteW = one ? Math.round(innerW * 0.7) : (innerW - GAP) / 2;
+  const boxes = notes.map((n, i) => {
+    const s = HAND[n.style] ? n.style : 1, lh = HAND[s][2] * HAND[s][3];
+    const lines = wrap(n.body, font(s), noteW - 26);
+    return { i, s, lh, lines, h: 24 + lines.length * lh + 16 };
+  });
+  const top = 22, labelH = 46;
+  let y = top + BORDER + 18 + labelH + 22;
+  for (let r = 0; r < boxes.length; r += 2) {
+    const a = boxes[r], b = boxes[r + 1];
+    a.x = one ? innerX + (innerW - noteW) / 2 : innerX; a.y = y;
+    if (b) { b.x = innerX + noteW + GAP; b.y = y + 14; }
+    y += Math.max(a.h, b ? b.h + 14 : 0) + 18;
+  }
+  const boardH = y - 18 + 26 + BORDER - top;
+  const H = Math.ceil(top + boardH + 46);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W * SCALE; canvas.height = H * SCALE;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(SCALE, SCALE);
+  const box = (x, yy, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, yy); ctx.arcTo(x + w, yy, x + w, yy + h, r); ctx.arcTo(x + w, yy + h, x, yy + h, r); ctx.arcTo(x, yy + h, x, yy, r); ctx.arcTo(x, yy, x + w, yy, r); ctx.closePath(); };
+  const shadow = (blur, dy, a) => { ctx.shadowColor = `rgba(73,45,20,${a})`; ctx.shadowBlur = blur; ctx.shadowOffsetY = dy * SCALE; };
+  const noShadow = () => { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; };
+  ctx.fillStyle = '#FBF4E9'; ctx.fillRect(0, 0, W, H);
+  // 코르크 판
+  shadow(28 * SCALE, 14, 0.18); ctx.fillStyle = '#B88A55'; box(PAD, top, boardW, boardH, 10); ctx.fill(); noShadow();
+  ctx.fillStyle = '#DDBE8F'; box(PAD + BORDER, top + BORDER, boardW - BORDER * 2, boardH - BORDER * 2, 4); ctx.fill();
+  ctx.save(); box(PAD + BORDER, top + BORDER, boardW - BORDER * 2, boardH - BORDER * 2, 4); ctx.clip();
+  ctx.fillStyle = 'rgba(120,80,35,.22)';
+  for (let yy = top + BORDER + 4; yy < top + boardH; yy += 9) for (let x = PAD + BORDER + 4; x < PAD + boardW; x += 9) { ctx.beginPath(); ctx.arc(x, yy, 1, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  // 이름표
+  const tf = font(1, 30), tw = width(title, tf) + 36;
+  ctx.save(); ctx.translate(W / 2, top + BORDER + 18 + labelH / 2); ctx.rotate(-1.5 * Math.PI / 180);
+  shadow(4 * SCALE, 2, 0.22); ctx.fillStyle = '#FFFDF4'; ctx.fillRect(-tw / 2, -labelH / 2, tw, labelH); noShadow();
+  ctx.font = tf; ctx.fillStyle = '#2B1A10'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(title, 0, 2);
+  ctx.restore();
+  // 쪽지
+  for (const b of boxes) {
+    const [bg, ink] = ROLL_COLORS[b.i % 6];
+    ctx.save(); ctx.translate(b.x + noteW / 2, b.y + b.h / 2); ctx.rotate(ROLL_ROT[b.i % 6] * Math.PI / 180);
+    shadow(10 * SCALE, 6, 0.22); ctx.fillStyle = bg; ctx.fillRect(-noteW / 2, -b.h / 2, noteW, b.h); noShadow();
+    ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.fillRect(-27, -b.h / 2 - 9, 54, 20);
+    ctx.font = font(b.s); ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    b.lines.forEach((line, k) => ctx.fillText(line, -noteW / 2 + 13, -b.h / 2 + 24 + b.lh * (k + 0.5)));
+    ctx.restore();
+  }
+  ctx.font = `600 12px ${SANS}`; ctx.fillStyle = '#6B5644'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(`${S.room.name} · ${roomDate()}`, W / 2, top + boardH + 28);
+  return new Promise((res) => canvas.toBlob(res, 'image/png'));
+}
 function hostCardHTML() {
   if (S.room.game === 'liar') return liarHostCardHTML();
+  if (S.room.game === 'rolling') return rollHostCardHTML();
   const cur = currentQuestion(), ph = S.room.phase, n = S.participants.length;
   const qno = (q) => S.questions.findIndex((x) => x.id === q.id) + 1;
   const label = (q) => `Q${qno(q)}. ${esc(q.text)}`;
@@ -2449,6 +2853,53 @@ const actions = {
   'host-tab'(el) { hostTab = el.dataset.tab; pickMode = false; renderHostLists(); },
   // ----- 라이어 게임 -----
   'set-game'(el) { if (!el.classList.contains('on')) return hostRpc(el, 'host_set_game', { p_game: el.dataset.g }); },
+  'roll-start'(el) { return hostRpc(el, 'roll_start'); },
+  'roll-open'(el) {
+    const rr = S.roll; if (!rr) return;
+    const left = rollAlive(rr).filter((id) => !rr.done.includes(id)).length;
+    if (left && !confirm(`아직 ${left}명이 쓰는 중이에요.\n지금까지 남긴 글만 전달돼요. 봉투를 열까요?`)) return;
+    return hostRpc(el, 'roll_open');
+  },
+  'roll-end'(el) {
+    if (S.roll && S.roll.status === 'writing' && !confirm('이번 판을 끝내고 대기실로 돌아갈까요?\n지금까지 쓴 글은 전달되지 않아요.')) return;
+    return hostRpc(el, 'roll_end');
+  },
+  'roll-style'(el) { rollStyle = +el.dataset.s; lsSet(LS_ROLL_STYLE, String(rollStyle)); renderStage(); },
+  'roll-go'(el) { rollOpenTarget(el.dataset.id); renderStage(); window.scrollTo(0, 0); },
+  'roll-review'() { rollTarget = 'review'; renderStage(); window.scrollTo(0, 0); },
+  'roll-skip'() {
+    const t = rollTarget;
+    if (!rollMine.has(t)) rollSkipped.add(t);
+    rollOpenTarget(rollNext(rollTargets(), t));
+    renderStage(); window.scrollTo(0, 0);
+  },
+  async 'roll-save'(el) {
+    const ta = $('#roll-text'); if (!ta) return;
+    const target = ta.dataset.id, body = ta.value.trim(), had = rollMine.has(target);
+    if (!body && !had) return toast('한 마디라도 적어 주세요. 쓸 말이 없으면 "나중에 쓰기"를 눌러요');
+    if (!body && !confirm('이 사람에게 쓴 글을 지울까요?')) return;
+    el.disabled = true;
+    try {
+      await rpc('roll_write', { p_token: session.token, p_target_id: target, p_body: body, p_style: rollStyle });
+      if (body) { rollMine.set(target, { body, style: rollStyle }); rollSkipped.delete(target); }
+      else { rollMine.delete(target); rollSkipped.add(target); }
+      rollDrafts.delete(target);
+      rollOpenTarget(rollNext(rollTargets(), target));
+      renderStage(); window.scrollTo(0, 0);
+    } catch (err) { el.disabled = false; toast(errMsg(err)); scheduleRefresh(); }
+  },
+  async 'roll-done'(el) {
+    if (!rollMine.size && !confirm('아직 아무에게도 쓰지 않았어요. 그래도 마칠까요?')) return;
+    el.disabled = true;
+    try { await rpc('roll_done', { p_token: session.token, p_done: true }); scheduleRefresh(); }
+    catch (err) { el.disabled = false; toast(errMsg(err)); scheduleRefresh(); }
+  },
+  async 'roll-reopen'(el) {
+    el.disabled = true;
+    try { await rpc('roll_done', { p_token: session.token, p_done: false }); rollTarget = 'review'; scheduleRefresh(); }
+    catch (err) { el.disabled = false; toast(errMsg(err)); scheduleRefresh(); }
+  },
+  'roll-image': openRollImage,
   'liar-cat'(el) { liarCat = el.dataset.c; lsSet(LS_LIAR_CAT, liarCat); render(); },
   'liar-start'(el) { return hostRpc(el, 'liar_start', { p_category: liarCat === 'random' ? null : liarCat }); },
   'liar-open-vote'(el) { return hostRpc(el, 'liar_open_vote'); },
@@ -2553,6 +3004,13 @@ document.addEventListener('click', (e) => {
   if (fn) { e.preventDefault(); fn(el, e); }
 });
 
+// 롤링페이퍼: 쓰는 글자를 기억해 두고(다시 그려져도 남도록) 글자 수와 종이 높이를 맞춘다
+document.addEventListener('input', (e) => {
+  const ta = e.target;
+  if (!ta || ta.id !== 'roll-text') return;
+  rollDrafts.set(ta.dataset.id, ta.value);
+  rollCount(ta);
+});
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('[data-form="add-q"]');
   if (f) { e.preventDefault(); addQuestion(f); }
