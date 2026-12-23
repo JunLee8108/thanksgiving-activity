@@ -81,10 +81,13 @@ input[type=text]:focus{border-color:var(--ink)}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;border-radius:16px;padding:11px 14px;background:var(--frost);width:100%;min-height:62px}
 .opt .i{font-size:32px}
 .opt b{font-size:17px;display:block}
-.opt small{font-size:13px;color:var(--ink2)}
+.opt small{font-size:13px;color:var(--ink2);word-break:keep-all}
 .opt .pr{margin-left:auto;font-size:21px;white-space:nowrap}
 .opt:not(:disabled):active{transform:scale(.98)}
 .opt:disabled{opacity:.4}
+.opt .tick{width:26px;height:26px;border-radius:8px;border:2.5px solid #9FB0CE;display:grid;place-items:center;flex-shrink:0;background:#fff}
+.opt.sel .tick{border-color:transparent;background:none}
+.opt .tick .i{font-size:27px}
 .opt.sel{box-shadow:0 0 0 3px var(--ink)}
 .opt .own{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block;margin-right:5px}
 .pick{max-height:46dvh;overflow:auto;-webkit-overflow-scrolling:touch;padding:3px}
@@ -157,6 +160,8 @@ input[type=text]:focus{border-color:var(--ink)}
 .tile.sq{background:var(--dusk);color:#fff}
 .tile.sq .nm{background:none;color:var(--haze)}
 .tile.pickable{cursor:pointer;box-shadow:0 0 0 5px var(--lamp)}
+.tile.picked{box-shadow:0 0 0 9px var(--lamp);z-index:14}
+.tile.picked::after{content:'팔기';position:absolute;inset:40px 0 38px;display:grid;place-items:center;background:rgba(20,32,63,.78);color:var(--lamp);font:400 38px var(--disp)}
 .tile.hit{animation:hit .7s}
 .tile.trapped{z-index:15;overflow:visible;animation:trap .7s ease-in-out infinite alternate}
 .tile.trapped .nm{border-radius:18px 18px 0 0}
@@ -276,6 +281,7 @@ input[type=text]:focus{border-color:var(--ink)}
 <symbol id="e-bubble-tea" viewBox="0 0 32 32"><g fill="none"><path fill="#83cbff" d="M7.2 11L7 9l.2-.25h17.6L25 9l-.2 2l-.3.25h-17z"/><path fill="#8d65c5" d="M17 2v9l-1 1l-1-1V2z"/><path fill="#aeddff" d="M6 8a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H7a1 1 0 0 1-1-1"/><path fill="#bca4eb" d="M17 7v2h-2V7z"/><path fill="#f3ad61" d="M7.2 11h17.6L23 29c-.097.605-.5 1-1 1H10c-.5 0-.924-.437-1-1z"/><path fill="#8c5543" d="M13.35 25.62a1.31 1.31 0 1 1 0-2.62a1.31 1.31 0 0 1 0 2.62m5.3 0a1.31 1.31 0 1 1 0-2.62a1.31 1.31 0 0 1 0 2.62m3.87 1.99a1.31 1.31 0 1 1-2.62 0a1.31 1.31 0 0 1 2.62 0m-6.26 1.31a1.31 1.31 0 1 1 0-2.62a1.31 1.31 0 0 1 0 2.62m-3.64-1.31a1.31 1.31 0 1 1-2.62 0a1.31 1.31 0 0 1 2.62 0"/><path fill="#fff3d7" d="m19.44 26.92l1.13-13.01a1 1 0 0 1 .99-.91c.58 0 1.04.5.99 1.08l-1.13 13.01c-.04.52-.47.91-.99.91c-.58 0-1.04-.5-.99-1.08"/></g></symbol>
 <symbol id="e-candle" viewBox="0 0 32 32"><g fill="none"><path fill="#ffdea7" d="M19.629 30h-7.913c-.78 0-1.412-.631-1.412-1.412V15.47c0-.78.632-1.412 1.412-1.412h7.913c.78 0 1.412.632 1.412 1.412v13.118c0 .78-.632 1.412-1.412 1.412"/><path fill="#9b9b9b" d="M16.479 9.732h-1.613v2.372h1.613z"/><path fill="#ffce7c" d="M20.54 11.45h-9.735c-.997 0-1.805.808-1.805 1.804v4.643c0 .79.634 1.433 1.42 1.448c.812.015 1.476-.674 1.476-1.486v-2.345c0-.252.204-.455.456-.455h2.94c.192 0 .348.155.348.348v.764c0 .812.665 1.501 1.476 1.486a1.447 1.447 0 0 0 1.42-1.448v-.695a.456.456 0 1 1 .912 0v4.638c0 .812.664 1.502 1.476 1.486a1.447 1.447 0 0 0 1.42-1.448v-6.935c0-.997-.807-1.806-1.803-1.806"/><path fill="#ffb02e" d="m18.258 5.571l-1.85-3.15a.854.854 0 0 0-1.472 0l-1.855 3.16q-.036.058-.07.12L13 5.716a3.04 3.04 0 0 0-.373 1.585a3.066 3.066 0 0 0 3.004 2.927a3.047 3.047 0 0 0 2.627-4.658"/><path fill="#fcd53f" d="M15.673 9.036a1.663 1.663 0 1 0 0-3.326a1.663 1.663 0 0 0 0 3.326"/></g></symbol>
 <symbol id="e-castle" viewBox="0 0 32 32"><g fill="none"><path fill="#f8312f" d="M18.73 8.235h-5.42c-.3 0-.5-.32-.36-.59l2.71-5.42a.4.4 0 0 1 .72 0l2.71 5.42c.14.27-.06.59-.36.59M12.348 20H3.652c-.485 0-.802-.417-.58-.773l4.348-8.934c.242-.39.918-.39 1.16 0l4.348 8.934c.221.356-.095.773-.58.773m7.304 0h8.696c.485 0 .802-.417.58-.773l-4.348-8.934c-.242-.39-.918-.39-1.16 0l-4.348 8.934c-.221.356.095.773.58.773"/><path fill="#998ea4" d="M19.391 7h-.447a.6.6 0 0 0-.609.605a.606.606 0 0 1-.609.624h-.285a.6.6 0 0 1-.609-.605a.606.606 0 0 0-.609-.624h-.447a.6.6 0 0 0-.608.605a.606.606 0 0 1-.61.624h-.285a.6.6 0 0 1-.608-.605a.606.606 0 0 0-.61-.624h-.446a.616.616 0 0 0-.609.614v3.811c0 .336.167.575.5.575h.5c-.504 0-1 0-1 1v11h8V13c0-1-.496-1-1-1h.5c.333 0 .5-.239.5-.575V7.614A.6.6 0 0 0 19.39 7"/><path fill="#b4acbc" d="M30 19.198v.39L29.99 30H18.957l-2.99-1.697L12.977 30H2V18.599c0-.333.31-.599.66-.599h.47c.35 0 .63.266.63.599s.28.599.63.599h.289c.35 0 .63-.267.63-.6s.28-.598.63-.598h.46c.35 0 .63.266.63.599s.28.599.629.599h.3c.35 0 .63-.267.63-.6s.28-.598.63-.598h.47c.35 0 .629.266.629.599s.28.599.63.599h.31c.35 0 .63-.267.63-.6s.28-.598.63-.598h.46c.349 0 .629.266.629.599s.28.599.63.599h.29c.35 0 .63-.267.63-.6s.28-.598.63-.598h.499c.35 0 .63.266.63.599s.28.599.63.599h.29c.35 0 .63-.267.63-.6s.279-.598.629-.598h.46c.35 0 .63.266.63.599s.28.599.63.599h.29c.35 0 .629-.267.629-.6s.28-.598.63-.598h.47c.35 0 .63.266.63.599s.28.599.63.599h.289c.35 0 .63-.267.63-.6s.28-.598.63-.598h.46c.35 0 .63.266.63.599s.28.599.629.599h.29c.35 0 .63-.267.63-.6s.28-.598.63-.598h.46c.35 0 .629.266.629.599z"/><path fill="#5235a6" d="M15 14h2v-1c0-.557-.456-1-1-1c-.557 0-1 .456-1 1zm-2 16h5.99v-3.23c0-1.781-1.33-2.77-2.99-2.77c-1.65 0-3 .979-3 2.77z"/><path fill="#26c9fc" d="M7.5 7.306V9.19c0 .215.212.361.414.293l2.35-1.117a.125.125 0 0 0 0-.226l-2.36-1.127a.312.312 0 0 0-.404.293m16 0V9.19c0 .215.212.361.414.293l2.35-1.117a.125.125 0 0 0 0-.226l-2.36-1.127a.312.312 0 0 0-.404.293"/></g></symbol>
+<symbol id="e-check-mark-button" viewBox="0 0 32 32"><g fill="none"><path fill="#00d26a" d="M2 6a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><path fill="#f4f4f4" d="M13.242 23c-.383 0-.766-.143-1.059-.43l-5.744-5.642a1.453 1.453 0 0 1 0-2.08a1.517 1.517 0 0 1 2.118 0l4.685 4.601L23.443 9.431a1.517 1.517 0 0 1 2.118 0a1.45 1.45 0 0 1 0 2.08l-11.26 11.058a1.5 1.5 0 0 1-1.059.431"/></g></symbol>
 <symbol id="e-chequered-flag" viewBox="0 0 32 32"><g fill="none"><path fill="#9b9b9b" d="M10.76 4.513a.5.5 0 1 0-.905.423l5.632 12.057l-4.704 10.07a.5.5 0 1 0 .906.424l4.35-9.312l4.35 9.312a.5.5 0 1 0 .907-.423l-4.705-10.07l5.633-12.058a.5.5 0 1 0-.906-.423l-5.279 11.3z"/><path fill="#cdc4d6" d="M2.456 14.327a1 1 0 0 1 .505-1.321l3.781-1.691l3.972 8.879a.4.4 0 0 1-.202.528L7.096 22.25a1 1 0 0 1-1.321-.504z"/><path fill="#f3eef8" d="m8.271 17.651l1.088-.486l1.355 3.029a.4.4 0 0 1-.202.528l-.357.16a.4.4 0 0 1-.529-.202zm21.351-3.324a1 1 0 0 0-.505-1.321l-3.78-1.691l-3.972 8.879a.4.4 0 0 0 .201.528l3.416 1.528a1 1 0 0 0 1.322-.504z"/><path fill="#cdc4d6" d="m23.807 17.651l-1.088-.486l-1.354 3.029a.4.4 0 0 0 .201.528l.358.16a.4.4 0 0 0 .528-.202z"/><path fill="#e1d8ec" fill-rule="evenodd" d="m5.458 12.36l2.63 5.63a.4.4 0 0 0 .532.193l6.75-3.175a.4.4 0 0 0 .192-.532L11.543 5.97a.4.4 0 0 0-.529-.193L5.58 8.285a1 1 0 0 0-.496 1.312l.76 1.723a.35.35 0 0 1-.173.459a.437.437 0 0 0-.213.582m21.154 0l-2.629 5.63a.4.4 0 0 1-.532.193L16.7 15.008a.4.4 0 0 1-.192-.532l4.019-8.506a.4.4 0 0 1 .53-.193l5.434 2.508a1 1 0 0 1 .495 1.312l-.76 1.723a.35.35 0 0 0 .173.459c.22.101.316.362.213.582" clip-rule="evenodd"/><path fill="#000" fill-rule="evenodd" d="m6.967 9.076l-.545-1.18l-.842.389a1 1 0 0 0-.577 1.004l.265.573zl.78 1.688l-1.7.786l.782 1.688l1.699-.785l.78 1.688l-1.699.785l-.78-1.688l-1.7.786l-.762-1.648l-1.407.63a1 1 0 0 0-.279.185l.749 1.62l1.7-.787l.78 1.688l1.7-.786l.78 1.689l1.7-.786l.63 1.365l1.695-.796l-.627-1.355l1.7-.786l.621 1.344l1.26-.593a.4.4 0 0 0 .192-.533l-.456-.966l-1.617.748l-.781-1.688l-1.7.786l-.78-1.688l-1.7.786l-.78-1.689l1.7-.786l.78 1.689l1.699-.786l.781 1.688l1.603-.742l-.794-1.681l-1.59.735l-.78-1.689l1.575-.728l-.795-1.682l-1.561.722l-.545-1.176l-1.7.784l.545 1.178zm4.822 5.967l-1.699.786l-.78-1.688l1.699-.786zm-1.423-7.539l.78 1.688l-1.699.786l-.78-1.688z" clip-rule="evenodd"/><path fill="#000" d="M5.813 11.66a.35.35 0 0 0 .032-.34l-.633-1.432l.056-.026l.78 1.688zm-2.251 5.139l-.76-1.698l.629-.29l.78 1.687l1.7-.786l.78 1.689l-1.699.785l.781 1.689l1.7-.786l-.781-1.688l1.699-.786l.78 1.688l-1.699.786l.781 1.688l-1.7.786l-.78-1.688l-.692.32l-.76-1.698l.671-.31l-.78-1.689zm2.29 5.088a1 1 0 0 0 1.05.427l-.348-.751z"/><path fill="#000" d="m8.62 21.569l1.709-.765l-.377-.813l-1.699.786zm1.888-1.835l-.76-1.698l-.576.267l.78 1.688z"/><path fill="#000" fill-rule="evenodd" d="m27.701 12.376l-.762 1.648l-1.7-.786l-.78 1.688l-1.7-.785l.782-1.688l1.699.785l.78-1.688l-1.699-.786l.781-1.688l1.7.786l.264-.573a1 1 0 0 0-.576-1.004l-.843-.389l-.545 1.18l-1.7-.786l.546-1.178l-1.7-.784l-.545 1.176l-1.561-.722l-.795 1.682l1.576.728l-.781 1.689l-1.59-.735l-.794 1.681l1.603.742l-.78 1.688l-1.617-.748l-.457.966a.4.4 0 0 0 .191.533l1.261.593l.622-1.344l1.699.786l-.627 1.355l1.695.796l.631-1.365l1.7.786l.78-1.689l1.7.786l.78-1.688l1.7.786l.748-1.619a1 1 0 0 0-.279-.185zm-6.778-3.184l1.699.786l.78-1.688l-1.699-.786zm.918 2.475l-1.699-.786l-.78 1.688l1.699.786zl1.7.786l.78-1.689l-1.699-.786zm.138 4.162l.78-1.688l-1.698-.786l-.781 1.688z" clip-rule="evenodd"/><path fill="#000" d="m28.507 16.799l.76-1.698l-.629-.29l-.78 1.687l-1.7-.786l-.78 1.689l1.699.785l-.78 1.689l-1.7-.786l.78-1.688l-1.699-.786l-.78 1.688l1.699.786l-.781 1.688l1.7.786l.78-1.688l.692.32l.76-1.698l-.671-.31l.78-1.689zm-2.29 5.088a1 1 0 0 1-1.05.427l.348-.751zm-2.767-.318l-1.71-.765l.377-.813l1.699.786zm-1.13-3.533l-.76 1.698l.557.257l.78-1.688zm3.905-6.716a.35.35 0 0 0 .031.34l-.236-.11l.781-1.688l.056.026z"/></g></symbol>
 <symbol id="e-christmas-tree" viewBox="0 0 32 32"><g fill="none"><path fill="#6d4534" d="M19.157 29.988h-6.311c-.536 0-.943-.47-.826-.96l.515-2.13l3.374-1.059l3.56 1.059l.513 2.13c.108.49-.289.96-.825.96"/><path fill="#44911b" d="m14.86 7.19l-2.68 4.792c-.5.89.12 2.018 1.12 2.018h.608C11.747 14 10 15.592 10 17.56c0 .8.71 1.439 1.579 1.439h.144C9.116 19 7 21.227 7 23.97C7 25.65 8.294 27 9.878 27h12.244C23.716 27 25 25.639 25 23.97c.01-2.743-2.106-4.97-4.723-4.97h.144C21.3 19 22 18.352 22 17.56c0-1.959-1.747-3.56-3.908-3.56h.558c1 0 1.62-1.118 1.12-2.018L17.09 7.19c-.49-.89-1.73-.89-2.23 0"/><path fill="#f8312f" d="M18.982 18.306a1.29 1.29 0 1 0 0-2.58a1.29 1.29 0 0 0 0 2.58m-8.005 7.081a1.29 1.29 0 1 0 0-2.58a1.29 1.29 0 0 0 0 2.58m12.313-1.359a1.29 1.29 0 1 1-2.58 0a1.29 1.29 0 0 1 2.58 0"/><path fill="#fcd53f" d="M18.289 12.016a1.29 1.29 0 1 1-2.58 0a1.29 1.29 0 0 1 2.58 0m-4.313 5.274a1.29 1.29 0 1 0 0-2.58a1.29 1.29 0 0 0 0 2.58M16 23.254a1.29 1.29 0 1 0 0-2.58a1.29 1.29 0 0 0 0 2.58"/><path fill="#f9c23c" d="m17.005 3.09l.695.106a.43.43 0 0 1 .242.735l-.503.493a.43.43 0 0 0-.125.377l.116.695a.434.434 0 0 1-.628.455l-.619-.329a.43.43 0 0 0-.406 0l-.619.329a.434.434 0 0 1-.628-.455l.116-.695a.43.43 0 0 0-.126-.377l-.502-.493a.43.43 0 0 1 .242-.735l.696-.097a.44.44 0 0 0 .328-.232l.31-.628a.432.432 0 0 1 .773 0l.309.628a.48.48 0 0 0 .329.223"/></g></symbol>
 <symbol id="e-clapping-hands" viewBox="0 0 32 32"><g fill="none"><path fill="#f59f00" d="m24.262 22.448l-.154-9.39c-.1-.892-.588-2.089-2.259-2.089c-1.95.093-2.026 2.089-2.026 2.089l-2.97-5.306c-.743-1.13-1.961-1.208-2.723-.743c-.763.465-.929 1.408-.929 1.408l-.618-.805c-.466-.762-1.858-.85-2.568-.417c-1.179.719-1.35 2.209-.588 3.032c-.05-.054-.632-.256-1.609.34c-.762.465-.998 1.856-.572 2.645c.425.79.487.913.487.913s-.657-.31-1.694.387c-.741.498-1.007 1.976-.541 2.738l2.496 4.209l3.435 5.613c2.02 2.863 6.326 3.851 9.455 1.95c2.134-1.296 3.581-4.034 3.378-6.574"/><path fill="#d67d00" d="m13.293 8.564l-.091-.148c.003-.017.109-.591.518-1.06l.423.68l1.261 2.028a428 428 0 0 0 2.324 3.703a.5.5 0 1 1-.84.544a426 426 0 0 1-2.332-3.719zm-3.915 1.635a2 2 0 0 0-.226-.046a.8.8 0 0 1 .226.046"/><path fill="#d67d00" d="M9.41 10.208c.28.082.615.252.992.588c.029.025.096.1.203.251q.152.214.352.54c.266.43.575.97.89 1.534c.167.296.336.6.5.898c.454.818.879 1.585 1.14 1.987a.5.5 0 0 0 .839-.543c-.24-.372-.637-1.086-1.081-1.888l-.525-.943a46 46 0 0 0-.912-1.57a11 11 0 0 0-.388-.594a2.6 2.6 0 0 0-.353-.42c-.796-.707-1.53-.903-2.097-.908c.027.396.175.773.44 1.068m-1.72 3.901a3 3 0 0 0-.314-.052c.152.005.26.033.314.051m.04.009l.094.024c.326.087.626.225.828.405q.155.135.452.555c.192.271.403.6.622.953c.178.286.362.591.542.89c.255.421.501.828.703 1.14a.5.5 0 0 0 .84-.543a44 44 0 0 1-.671-1.089c-.18-.299-.37-.613-.564-.925a21 21 0 0 0-.654-1.002c-.202-.286-.411-.554-.605-.727c-.36-.32-.824-.514-1.235-.623a3.8 3.8 0 0 0-.914-.13q.035.086.078.167c.37.687.465.87.483.905"/><path fill="#ffc83d" d="M29.953 22.372v-9.485c-.1-.9-.75-2.11-2.437-2.11c-1.97.095-2.047 2.11-2.047 2.11l-3-5.36c-.75-1.14-1.98-1.22-2.75-.75S18.78 8.2 18.78 8.2l-.625-.813c-.47-.77-1.876-.86-2.593-.422c-1.191.727-1.364 2.232-.594 3.063c-.05-.055-.639-.258-1.625.344c-.77.47-1.008 1.875-.578 2.672c.43.796.492.921.492.921s-.664-.312-1.711.391c-.749.503-1.017 1.996-.547 2.766l2.521 4.25l3.47 5.67c2.04 2.892 6.39 3.89 9.55 1.97c2.155-1.309 3.617-4.075 3.412-6.64"/><path fill="#d67d00" d="m18.785 8.183l.012.021l1.263 2.03a426 426 0 0 0 2.333 3.717a.5.5 0 1 0 .84-.543a406 406 0 0 1-2.324-3.704c-.475-.761-.928-1.49-1.262-2.028l-.34-.548a2.5 2.5 0 0 0-.522 1.055M14.889 9.99a2 2 0 0 0-.397-.035c.184-.014.318.009.397.034m1.287.657A2.7 2.7 0 0 0 14.944 10a1.8 1.8 0 0 1-.435-1.046c.598-.006 1.496.203 2.331.945c.206.183.467.549.725.94c.272.414.583.922.894 1.44c.232.387.462.778.677 1.143c.37.627.695 1.18.909 1.51a.5.5 0 1 1-.84.543a57 57 0 0 1-.95-1.577c-.212-.361-.435-.74-.654-1.105a40 40 0 0 0-.871-1.403c-.274-.416-.465-.664-.554-.744m-2.802 3.34l-.131-.05a79 79 0 0 0-.477-.893a1.6 1.6 0 0 1-.102-.234c.333-.004.733.107 1.087.25a4.2 4.2 0 0 1 1.175.708c.202.18.415.472.615.777c.208.318.431.697.653 1.084c.135.235.269.472.399.702a30 30 0 0 0 .827 1.414a.5.5 0 1 1-.84.543c-.252-.39-.563-.942-.877-1.5l-.376-.662c-.22-.383-.432-.741-.623-1.033q-.302-.455-.442-.578a3.2 3.2 0 0 0-.888-.528m13.029.554c-.172-.297-.519-.916-.934-1.662a2.66 2.66 0 0 1 .44-1.268c.598 1.078 1.134 2.04 1.36 2.428a.5.5 0 0 1-.866.502"/><path fill="#46a4fb" d="m8.052 4.817l-1.22-1.651a.468.468 0 0 1 .23-.723l1.36-.423c.3-.093.6.155.58.475l-.14 2.074c-.04.424-.56.589-.81.248M5.692 6.44l-1.86-.78a.443.443 0 0 1-.15-.72l.97-1.03a.45.45 0 0 1 .73.11l.89 1.81c.17.37-.2.77-.58.61M2.52 9.359l2.071-.27c.425-.052.56-.602.207-.85l-1.73-1.163a.472.472 0 0 0-.714.28l-.342 1.432a.463.463 0 0 0 .508.571"/></g></symbol>
@@ -393,6 +399,7 @@ const E = (() => {
 
   const value = (i, lv) => { let v = 0; for (let k = 0; k <= lv; k++) v += upCost(i, k); return v; };
   const upCost = (i, lv) => Math.round(BOARD[i].price * UP[lv]);
+  const refund = (s, i) => Math.round(value(i, s.cells[i].lv) * RULE.refund); // 팔 때 받는 돈
   const cellsOf = (s, t) => CITIES.filter((i) => s.cells[i] && s.cells[i].o === t);
   const hasGroup = (s, t, region) => cellsOf(s, t).filter((i) => BOARD[i].region === region).length >= RULE.groupNeed;
   const isFinale = (s) => s.round > s.rounds - RULE.finaleRounds;
@@ -442,24 +449,30 @@ const E = (() => {
       if (s.again) { s.again = false; s.p = null; s.step = 'roll'; push('again', { team: s.turn }); return; }
       endTurn();
     }
-    // 돈이 모자라면 도시를 팔아서 마련한다. 그래도 모자라면 있는 만큼만 낸다 (탈락 없음)
-    function raise(t, amt) {
-      const sold = [];
-      while (s.teams[t].cash < amt) {
-        const own = cellsOf(s, t).map((i) => ({ i, v: Math.round(value(i, s.cells[i].lv) * RULE.refund) })).sort((x, y) => x.v - y.v);
-        if (!own.length) break;
-        const pick = own.find((x) => x.v >= amt - s.teams[t].cash) || own[own.length - 1];
-        delete s.cells[pick.i]; s.teams[t].cash += pick.v; sold.push(pick.i);
-      }
-      if (sold.length) push('sell', { team: t, cells: sold });
-      return Math.min(amt, s.teams[t].cash);
+    /* 낼 돈은 줄을 세워 하나씩 처리한다. 돈이 모자라고 고를 여지가 있으면 멈추고 어떤 도시를 팔지 물어본다.
+       도시를 다 팔아도 모자라면 있는 만큼만 낸다 (탈락 없음) */
+    function owe(from, amt, to, isToll) { (s.due = s.due || []).push({ from, amt, to, toll: !!isToll }); }
+    function sellCells(t, cells) {
+      const amt = cells.reduce((a, i) => a + refund(s, i), 0);
+      cells.forEach((i) => { delete s.cells[i]; }); s.teams[t].cash += amt;
+      push('sell', { team: t, cells, amt });
     }
-    function pay(t, amt, to) { // to: 팀 번호 또는 'fund'
-      const real = raise(t, amt);
-      s.teams[t].cash -= real;
-      if (to === 'fund') s.fund += real; else s.teams[to].cash += real;
-      push('pay', { from: t, to, amt: real, short: amt - real });
-      return real;
+    function settle() {
+      while (s.due && s.due.length) {
+        const d = s.due[0], me2 = s.teams[d.from], own = cellsOf(s, d.from);
+        if (me2.cash < d.amt && own.length) {
+          const all = me2.cash + own.reduce((a, i) => a + refund(s, i), 0);
+          if (own.length > 1 && all > d.amt) { s.step = 'sell'; s.p = { team: d.from, amt: d.amt, to: d.to, toll: d.toll }; push('ask', { step: 'sell' }); return; }
+          sellCells(d.from, own);
+        }
+        const real = Math.min(d.amt, me2.cash);
+        me2.cash -= real;
+        if (d.to === 'fund') s.fund += real; else s.teams[d.to].cash += real;
+        if (d.toll) { me2.st.paid += real; s.teams[d.to].st.got += real; }
+        push('pay', { from: d.from, to: d.to, amt: real, short: d.amt - real });
+        s.due.shift();
+      }
+      next();
     }
     function gain(t, amt, why) { s.teams[t].cash += amt; push('gain', { team: t, amt, why }); }
     function jail() {
@@ -498,9 +511,8 @@ const E = (() => {
         const amt = toll(s, i);
         if (me().shield > 0) { me().shield--; push('shield', { team: s.turn, to: own.o, cell: i, amt, lv: own.lv }); return next(); }
         push('toll', { team: s.turn, to: own.o, cell: i, amt, lv: own.lv, group: hasGroup(s, own.o, x.region), finale: isFinale(s) });
-        const real = pay(s.turn, amt, own.o);
-        me().st.paid += real; s.teams[own.o].st.got += real;
-        return next();
+        owe(s.turn, amt, own.o, true);
+        return settle();
       }
       if (x.t === 'gift') { s.step = 'card'; s.p = {}; push('ask', { step: 'card', cell: i }); return; }
       if (x.t === 'mission') {
@@ -550,6 +562,12 @@ const E = (() => {
       if (!Number.isInteger(a.cell) || a.cell < 0 || a.cell >= N || a.cell === SLEIGH || a.cell === JAIL) return { ok: false, ev };
       s.p = null; fly(a.cell, true); land(); return done();
     }
+    if (a.k === 'sell' && s.step === 'sell') {
+      const { team, amt } = s.p, cells = [...new Set(Array.isArray(a.cells) ? a.cells : [])];
+      if (!cells.length || !cells.every((i) => s.cells[i] && s.cells[i].o === team)) return { ok: false, ev };
+      if (s.teams[team].cash + cells.reduce((x, i) => x + refund(s, i), 0) < amt) return { ok: false, ev };
+      sellCells(team, cells); s.p = null; settle(); return done();
+    }
     if (a.k === 'judge' && s.step === 'mission') {
       push('judge', { team: s.turn, ok: !!a.ok, m: s.p.m });
       if (a.ok) { me().st.mission++; gain(s.turn, RULE.mission, 'mission'); }
@@ -565,12 +583,12 @@ const E = (() => {
         case 'bonus': gain(t, 30, 'card'); break;
         case 'socks': gain(t, 15, 'card'); break;
         case 'carol': gain(t, 20, 'card'); break;
-        case 'gather': others.forEach((o) => pay(o, 8, t)); break;
-        case 'treat': others.forEach((o) => pay(t, 5, o)); break;
-        case 'lights': pay(t, 15, 'fund'); break;
-        case 'speed': pay(t, 20, 'fund'); break;
-        case 'heat': { const n = cellsOf(s, t).filter((i) => s.cells[i].lv > 0).length; if (n) pay(t, n * 6, 'fund'); else push('note', { text: '건물이 없어서 난방비도 없어요!' }); break; }
-        case 'tax': pay(t, Math.round(me().cash * 0.1), 'fund'); break;
+        case 'gather': others.forEach((o) => owe(o, 8, t)); break;
+        case 'treat': others.forEach((o) => owe(t, 5, o)); break;
+        case 'lights': owe(t, 15, 'fund'); break;
+        case 'speed': owe(t, 20, 'fund'); break;
+        case 'heat': { const n = cellsOf(s, t).filter((i) => s.cells[i].lv > 0).length; if (n) owe(t, n * 6, 'fund'); else push('note', { text: '건물이 없어서 난방비도 없어요!' }); break; }
+        case 'tax': owe(t, Math.round(me().cash * 0.1), 'fund'); break;
         case 'home': fly(0, false); me().st.laps++; gain(t, RULE.salary, 'salary'); break;
         case 'sleigh': fly(SLEIGH, false); land(); return done();
         case 'jail': jail(); return done();
@@ -589,17 +607,23 @@ const E = (() => {
           break;
         }
         case 'santa': fly(SANTA, true); land(); return done();
-        case 'robin': pay(first, 25, last); break;
+        case 'robin': owe(first, 25, last); break;
         case 'again': s.again = true; break;
         case 'fund': { const f = Math.ceil(s.fund / 2); s.fund -= f; gain(t, f, 'fund'); break; }
       }
-      next(); return done();
+      settle(); return done();
     }
     return { ok: false, ev };
   }
   /* 시간이 다 됐을 때 대신 하는 행동 */
-  const auto = (s) => ({ roll: { k: 'roll' }, buy: { k: 'pass' }, build: { k: 'pass' }, card: { k: 'flip' }, mission: { k: 'judge', ok: true }, sleigh: { k: 'go', cell: 0 } })[s.step];
-  return { RULE, REGIONS, LV, BOARD, N, CITIES, CARDS, MISSIONS, JAIL, SLEIGH, value, upCost, cellsOf, hasGroup, isFinale, toll, total, ranking, create, buyOptions, act, auto };
+  function autoSell(s) { // 가장 싼 도시부터, 한 곳으로 충분하면 그 한 곳만
+    const { team, amt } = s.p, out = []; let cash = s.teams[team].cash, own = cellsOf(s, team).map((i) => ({ i, v: refund(s, i) })).sort((x, y) => x.v - y.v);
+    while (cash < amt && own.length) { const pick = own.find((x) => cash + x.v >= amt) || own[own.length - 1]; own = own.filter((x) => x !== pick); cash += pick.v; out.push(pick.i); }
+    return out;
+  }
+  const actor = (s) => (s.step === 'sell' && s.p ? s.p.team : s.turn); // 지금 골라야 하는 팀 (카드 때문에 다른 팀이 돈을 낼 때도 있다)
+  const auto = (s) => (s.step === 'sell' ? { k: 'sell', cells: autoSell(s) } : { roll: { k: 'roll' }, buy: { k: 'pass' }, build: { k: 'pass' }, card: { k: 'flip' }, mission: { k: 'judge', ok: true }, sleigh: { k: 'go', cell: 0 } }[s.step]);
+  return { RULE, REGIONS, LV, BOARD, N, CITIES, CARDS, MISSIONS, JAIL, SLEIGH, value, upCost, cellsOf, hasGroup, isFinale, toll, total, ranking, create, buyOptions, act, auto, actor, refund };
 })();
 
 /* ================= 설정 ================= */
@@ -618,7 +642,7 @@ const TEAMS = [
 const REGION_COLOR = ['#FFE08F', '#BDD2FF', '#BFE8C6', '#FFC4CB'];
 const LV_ICON = ['', 'house', 'hotel', 'castle'];
 const REACTS = ['face-with-tears-of-joy', 'clapping-hands', 'face-screaming-in-fear', 'fire', 'red-heart'];
-const LIMIT = { roll: 60, buy: 80, build: 60, card: 50, mission: 180, sleigh: 90 }; // 초
+const LIMIT = { roll: 60, buy: 80, build: 60, card: 50, mission: 180, sleigh: 90, sell: 120 }; // 초
 const ERRORS = {
   ROOM_NOT_FOUND: '없는 방 코드예요. TV에 뜬 코드를 다시 확인해 주세요', NICKNAME_TAKEN: '이미 있는 닉네임이에요. 다시 들어온 거라면 이름 뒤에 숫자를 붙여 주세요',
   ROOM_FULL: '방이 가득 찼어요', INVALID_SESSION: '방에서 나왔어요. 다시 참가해 주세요', NOT_HOST: '이 TV로는 진행할 수 없는 방이에요',
@@ -705,7 +729,7 @@ function startTV(ses) {
   const { room_id: rid, code, token } = ses;
   let ver = 0, saving = false, dirty = false, stale = false;
   let g = null, view = null, phase = 'lobby', busy = false, paused = false, deadline = 0, left0 = 0;
-  let cfg = { rounds: 15, timer: true }, extra = [], logs = [], flash = null, players = [], seen = new Set(), lastId = 0, sheet = null, chan = null, picking = false, lastTick = 0;
+  let cfg = { rounds: 15, timer: true }, extra = [], logs = [], flash = null, players = [], seen = new Set(), lastId = 0, sheet = null, chan = null, picking = false, sel = new Set(), lastTick = 0;
   mode = { wake: () => { pull(); loadPlayers(); } };
   document.title = '산타의 세계일주 TV';
   $('#app').innerHTML = `<div id="tv"><canvas id="snow"></canvas><div class="stage" id="stage"></div><canvas id="confetti"></canvas></div>`;
@@ -748,9 +772,9 @@ function startTV(ses) {
       if (g.step !== 'mission' || k < 0 || k === g.turn) return;
       g.p.votes[p.id] = a.payload?.ok ? 1 : 0; countVotes(); return;
     }
-    if (k !== g.turn) return;
+    if (k !== E.actor(g)) return;
     const pay = a.payload || {};
-    dispatch(a.kind === 'buy' ? { k: 'buy', lv: +pay.lv } : a.kind === 'go' ? { k: 'go', cell: +pay.cell } : { k: a.kind });
+    dispatch(a.kind === 'sell' ? { k: 'sell', cells: pay.cells } : a.kind === 'buy' ? { k: 'buy', lv: +pay.lv } : a.kind === 'go' ? { k: 'go', cell: +pay.cell } : { k: a.kind });
   }
   const judges = () => players.filter((p) => { const k = g.teams.findIndex((t) => t.slot === p.team); return k >= 0 && k !== g.turn; });
   function verdict() { const v = Object.values(g.p.votes), y = v.filter(Boolean).length; return { y, n: v.length - y, need: judges().length }; }
@@ -860,7 +884,10 @@ function startTV(ses) {
         <div class="scene" id="scene"></div><div class="ctl" id="ctl"></div><div class="ttime" id="ttime"><i></i></div></div></div>`;
     $('#m-pause').onclick = () => pause(!paused);
     $('#m-menu').onclick = menu;
-    stage.onclick = (e) => { const b = e.target.closest('.tile.pickable'); if (b && picking) dispatch({ k: 'go', cell: +b.dataset.i }); };
+    stage.onclick = (e) => {
+      const b = e.target.closest('.tile.pickable'); if (!b || !picking) return; const i = +b.dataset.i;
+      if (g.step === 'sell') { sel.has(i) ? sel.delete(i) : sel.add(i); snd.hop(2); idle(true); } else dispatch({ k: 'go', cell: i });
+    };
     board();
   }
   function board() { E.BOARD.forEach((_, i) => tile(i)); drawTeams(); g.teams.forEach((_, k) => place(k)); }
@@ -873,7 +900,8 @@ function startTV(ses) {
     const ft = x.t === 'city' ? (own ? `통행료 ${won(E.toll(v, i))}` : won(x.price)) : x.t === 'fund' ? won(view.fund) : x.t === 'start' ? `월급 ${won(E.RULE.salary)}` : '';
     el.innerHTML = `<div class="nm disp">${x.name}</div><div class="ic">${ic(x.icon)}${own && own.lv ? plate(own.lv, fresh) : ''}</div><div class="ft">${ft}</div>`;
     el.classList.toggle('built', !!(own && own.lv));
-    if (picking && i !== E.SLEIGH && i !== E.JAIL) el.classList.add('pickable');
+    if (picking && g.step === 'sell') { if (own && own.o === g.p.team) { el.classList.add('pickable'); el.classList.toggle('picked', sel.has(i)); $('.ft', el).textContent = `팔면 ${won(E.refund(g, i))}`; } }
+    else if (picking && i !== E.SLEIGH && i !== E.JAIL) el.classList.add('pickable');
   }
   const plate = (lv, fresh) => `<span class="plate l${lv}${fresh ? ' new' : ''}">${ic(LV_ICON[lv])}<b>${E.LV[lv]}</b></span>`;
   function place(k) { // 같은 칸에 여러 말이 있으면 옆으로 벌려 놓는다
@@ -897,8 +925,8 @@ function startTV(ses) {
   const ROT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
 
   /* ---- 누군가의 선택을 기다리는 화면. 모든 버튼은 TV에서도 누를 수 있다 ---- */
-  function idle() {
-    if (phase !== 'play') return;
+  function idle(keep) {
+    if (phase !== 'play') return; if (!keep) sel = new Set();
     const k = g.turn, who = `${ic(T(k).icon)} ${nm(k)}`, ctl = [], btn = (label, act, cls = '', dis = false) => { ctl.push({ label, act, cls, dis }); };
     $('#m-pause').textContent = paused ? '계속하기' : '일시정지';
     picking = false;
@@ -926,6 +954,12 @@ function startTV(ses) {
       btn('성공', { k: 'judge', ok: true }, 'good'); btn('실패', { k: 'judge', ok: false }, 'bad');
     } else if (g.step === 'sleigh') {
       scene({ pic: 'sled', t: '어디로 날아갈까요?', s: `${nm(k)}이 폰에서 고르거나, 판의 칸을 직접 눌러 주세요` });
+      picking = true; E.BOARD.forEach((_, i) => tile(i));
+    } else if (g.step === 'sell') {
+      const { team: q, amt, to, toll } = g.p, cash = g.teams[q].cash, got = [...sel].reduce((a, i) => a + E.refund(g, i), 0), lack = amt - cash - got;
+      scene({ pic: 'money-with-wings', t: `${nm(q)}, 어떤 도시를 팔까요?`, s: `${toll ? `${nm(to)}에 낼 통행료` : to === 'fund' ? '파티 기금에 낼 돈' : `${nm(to)}에 줄 돈`} ${won(amt)} 중 ${won(amt - cash)}이 모자라요.<br>폰에서 고르거나, 판에서 팔 도시를 눌러 주세요` });
+      btn(lack > 0 ? `${won(lack)} 더 필요해요` : `팔고 내기<small>${won(got)} 받아요</small>`, { k: 'sell', cells: [...sel] }, lack > 0 ? 'dim' : '', lack > 0);
+      btn('알아서 팔기', E.auto(g), 'dim');
       picking = true; E.BOARD.forEach((_, i) => tile(i));
     }
     buttons(ctl);
@@ -974,7 +1008,7 @@ function startTV(ses) {
       }
       case 'toll': caught(e); snd.lose(); await wait(3600); break;
       case 'shield': caught(e); snd.lose(); await wait(2400); upd(); drawTeams(); snd.tada(); scene({ pic: 'ticket', t: '면제권 사용!', s: `통행료 ${won(e.amt)}을 안 내도 돼요` }); await wait(2000); break;
-      case 'sell': upd(); board(); snd.bad(); scene({ pic: 'money-with-wings', t: `${eul(e.cells.map((i) => E.BOARD[i].name).join(', '))} 팔았어요`, s: `${nm(k)}의 돈이 모자라서 산 값의 70%에 팔았어요` }); await wait(2300); break;
+      case 'sell': upd(); board(); float(k, e.amt); snd.bad(); scene({ pic: 'money-with-wings', t: `${eul(e.cells.map((i) => E.BOARD[i].name).join(', '))} 팔았어요`, s: `${nm(k)}이 산 값의 70%인 ${won(e.amt)}을 받았어요` }); await wait(2300); break;
       case 'buy': upd(); board(); tile(e.cell, true); hit(e.cell); float(k, -e.amt); snd.build(); scene({ pic: e.lv ? LV_ICON[e.lv] : x.icon, t: `${eul(x.name)} 샀어요`, s: e.group ? `${E.REGIONS[x.region]} 세 곳 확보! 이 지역 통행료가 1.5배예요` : `${nm(k)}의 도시가 됐어요` }); if (e.group) { confetti(); snd.tada(); } await wait(e.group ? 2600 : 1500); break;
       case 'build': upd(); board(); tile(e.cell, true); hit(e.cell); float(k, -e.amt); snd.build(); scene({ pic: LV_ICON[e.lv], t: `${x.name}에 ${E.LV[e.lv]} 완공`, s: `이제 통행료가 ${won(E.toll(vs(), e.cell))}이에요` }); if (e.lv === 3) { confetti(); snd.tada(); } await wait(1900); break;
       case 'storm': upd(); board(); hit(e.cell); snd.bad(); scene({ pic: 'snowflake', t: `${nm(k)}의 ${x.name} 건물이 무너졌어요`, s: '1등은 외로운 법이죠' }); await wait(2200); break;
@@ -1090,7 +1124,7 @@ function startPhone(code0) {
   document.title = '산타의 세계일주';
   const key = (c) => 'marble-phone-' + c + TAG;
   let ses = code0 ? ls.get(key(code0)) : null;
-  let room = null, ver = -1, st = null, players = [], chan = null, sent = 0, sentAt = 0, until = 0, pickCell = null, poll = null, lastSeq = null, myVote = null, reactAt = 0, joinTeam = null;
+  let room = null, ver = -1, st = null, players = [], chan = null, sent = 0, sentAt = 0, until = 0, pickCell = null, sellSel = new Set(), poll = null, lastSeq = null, myVote = null, reactAt = 0, joinTeam = null;
   mode = { wake: () => sync() };
   const app = $('#app');
   const count = (s) => players.filter((p) => p.team === s);
@@ -1173,8 +1207,8 @@ function startPhone(code0) {
     }
     const g = st.g, k = g.teams.findIndex((x) => x.slot === me.team);
     if (k < 0) { app.innerHTML = `<div class="wrap"><h2 class="p-title disp">어느 팀에 들어갈까요?</h2><div class="card">${teamGrid(null)}</div></div>`; wireTeams(); return; }
-    const rk = E.ranking(g), my = g.teams[k], place = rk.findIndex((r) => r.t === k) + 1, mine = g.turn === k, hide = st.busy;
-    if (g.seq !== lastSeq || (!st.busy && drawKey(g) !== shown)) { if (!st.busy && mine && st.phase === 'play' && drawKey(g) !== shown) buzz([60, 40, 60]); if (!st.busy) shown = drawKey(g); if (g.seq !== lastSeq) { pickCell = null; myVote = null; } lastSeq = g.seq; }
+    const rk = E.ranking(g), my = g.teams[k], place = rk.findIndex((r) => r.t === k) + 1, mine = E.actor(g) === k, hide = st.busy;
+    if (g.seq !== lastSeq || (!st.busy && drawKey(g) !== shown)) { if (!st.busy && mine && st.phase === 'play' && drawKey(g) !== shown) buzz([60, 40, 60]); if (!st.busy) shown = drawKey(g); if (g.seq !== lastSeq) { pickCell = null; sellSel = new Set(); myVote = null; } lastSeq = g.seq; }
     const fk = st.busy && st.flash ? g.seq + ':' + st.flash.cell : ''; if (fk && fk !== lastFlash && (st.flash.from === k || st.flash.to === k)) buzz([120, 60, 120]); lastFlash = fk;
     const scroll = $('.pick')?.scrollTop || 0;
     const cities = E.cellsOf(g, k);
@@ -1203,17 +1237,26 @@ function startPhone(code0) {
     }
     if (st.busy) return box('television', 'TV를 보세요');
     if (st.paused) return box('hot-beverage', '잠깐 쉬는 중', 'TV에서 계속하기를 누르면 이어서 해요');
-    const who = TEAMS[g.teams[g.turn].slot].name, wait = sent === g.seq, dis = wait ? 'disabled' : '';
+    const who = TEAMS[g.teams[E.actor(g)].slot].name, wait = sent === g.seq, dis = wait ? 'disabled' : '';
     if (g.step === 'mission') {
       const text = esc(E.MISSIONS[g.p.m]);
       if (mine) return box('megaphone', text, `성공하면 ${won(E.RULE.mission)}원! 다른 팀이 폰으로 판정해요`);
       return `${box('megaphone', text, `${who}의 미션이에요. 어땠나요?`)}<div class="row"><button class="b good" data-v="1" style="${myVote === 0 ? 'opacity:.4' : ''}">성공</button><button class="b bad" data-v="0" style="${myVote === 1 ? 'opacity:.4' : ''}">실패</button></div>`;
     }
+    if (!mine && g.step === 'sell') return box('money-with-wings', `${who}이 도시를<br>파는 중이에요`, `${won(g.p.amt)}을 내야 하는데 돈이 모자라요`);
     if (!mine) { const ahead = (k - g.turn + g.teams.length) % g.teams.length; return box(TEAMS[g.teams[g.turn].slot].icon, `${who} 차례`, { roll: '주사위를 굴리려고 해요', buy: `${g.p ? E.BOARD[g.p.cell].name : ''}, 살지 말지 고민 중이에요`, build: '건물을 지을지 고민 중이에요', card: '카드를 뒤집으려고 해요', sleigh: '썰매 타고 어디로 갈지 고르고 있어요' }[g.step] + (ahead === 1 ? '<br><b>다음은 우리 차례예요</b>' : `<br>우리 차례까지 ${ahead}번 남았어요`)); }
     if (g.step === 'roll') return `<div class="big disp">${g.teams[k].jail ? '굴뚝에 끼었어요' : g.dbl ? '더블! 한 번 더' : '우리 차례예요'}</div>${g.teams[k].jail ? '<div class="txt">더블이 나오면 바로 나와요</div>' : ''}<button class="rollbtn disp" data-a="roll" ${dis}>${ic('game-die')}${wait ? '굴러가는 중' : '주사위 굴리기'}</button>`;
     if (g.step === 'buy') { const x = E.BOARD[g.p.cell]; return `${box(x.icon, `${eul(x.name)} 살까요?`, `${E.REGIONS[x.region]} 지역이에요. 가진 돈은 ${won(g.teams[k].cash)}이에요`)}<div class="opts">${E.buyOptions(g).map((o) => `<button class="opt" data-lv="${o.lv}" ${o.ok && !wait ? '' : 'disabled'}>${ic(o.lv ? LV_ICON[o.lv] : 'triangular-flag')}<span><b>${o.lv ? '땅 + ' + E.LV[o.lv] : '땅만'}</b><small>통행료 ${won(o.toll)}</small></span><span class="pr disp">${won(o.cost)}</span></button>`).join('')}<button class="b plain wide" data-a="pass" ${dis}>안 사기</button></div>`; }
     if (g.step === 'build') { const x = E.BOARD[g.p.cell], up = { ...g, cells: { ...g.cells, [g.p.cell]: { o: k, lv: g.p.lv } } }; return `${box(LV_ICON[g.p.lv], `${x.name}에 ${eul(E.LV[g.p.lv])} 지을까요?`, `통행료 ${won(E.toll(g, g.p.cell))}에서 ${won(E.toll(up, g.p.cell))}으로 올라요`)}<div class="row"><button class="b" data-a="build" ${dis}>짓기 ${won(g.p.cost)}</button><button class="b plain" data-a="pass" ${dis}>그냥 두기</button></div>`; }
     if (g.step === 'card') return `<div class="big disp">선물상자!</div><div class="txt">카드를 눌러서 뒤집어 보세요</div><button class="cardback" data-a="flip" ${dis} aria-label="카드 뒤집기">${ic('wrapped-gift')}</button>`;
+    if (g.step === 'sell') {
+      const { amt, to, toll } = g.p, cash = g.teams[k].cash, got = [...sellSel].reduce((a, i) => a + E.refund(g, i), 0), lack = amt - cash - got;
+      const what = toll ? `${TEAMS[g.teams[to].slot].name}에 낼 통행료가` : to === 'fund' ? '파티 기금에 낼 돈이' : `${TEAMS[g.teams[to].slot].name}에 줄 돈이`;
+      const list = E.cellsOf(g, k).sort((a, b) => E.refund(g, a) - E.refund(g, b));
+      return `<div class="big disp">어떤 도시를 팔까요?</div><div class="txt">${what} ${won(amt)}인데 ${won(cash)}밖에 없어요.<br>도시를 팔면 산 값의 70%를 받아요.</div>
+        <div class="pick opts" style="margin-top:10px">${list.map((i) => `<button class="opt ${sellSel.has(i) ? 'sel' : ''}" data-x="${i}" aria-pressed="${sellSel.has(i)}" ${dis}><span class="tick">${sellSel.has(i) ? ic('check-mark-button') : ''}</span>${ic(E.BOARD[i].icon)}<span><b>${E.BOARD[i].name}</b><small>${E.LV[g.cells[i].lv]}, 통행료 ${won(E.toll(g, i))}${E.hasGroup(g, k, E.BOARD[i].region) ? ' (세 곳 1.5배)' : ''}</small></span><span class="pr disp">+${won(E.refund(g, i))}</span></button>`).join('')}</div>
+        <button class="b wide" style="margin-top:12px" id="sellb" ${lack > 0 || wait ? 'disabled' : ''}>${lack > 0 ? `${won(lack)} 더 필요해요` : `팔고 ${won(amt)} 내기`}</button>${lack > 0 ? '' : `<div class="txt" style="font-size:14px">내고 나면 ${won(cash + got - amt)}이 남아요</div>`}`;
+    }
     if (g.step === 'sleigh') {
       const row = (i) => { const x = E.BOARD[i], c = g.cells[i]; const sub = x.t !== 'city' ? { gift: '카드 한 장', mission: `성공하면 ${won(E.RULE.mission)}`, fund: `모인 돈 ${won(g.fund)}`, start: `월급 ${won(E.RULE.salary)}` }[x.t] : !c ? `빈 도시, 땅값 ${won(x.price)}` : c.o === k ? `우리 도시, ${E.LV[c.lv]}` : `<span class="own" style="${css(g.teams[c.o].slot)}"></span>${TEAMS[g.teams[c.o].slot].name}, 통행료 ${won(E.toll(g, i))}`; return `<button class="opt ${pickCell === i ? 'sel' : ''}" data-c="${i}" ${dis}>${ic(x.icon)}<span><b>${x.name}</b><small>${sub}</small></span></button>`; };
       const grp = (title, a) => (a.length ? `<h4>${title}</h4>${a.map(row).join('')}` : ''), free = E.CITIES.filter((i) => !g.cells[i]).reverse(), own = E.cellsOf(g, k).filter((i) => g.cells[i].lv < 3).reverse(), oth = E.CITIES.filter((i) => g.cells[i] && g.cells[i].o !== k);
@@ -1232,6 +1275,8 @@ function startPhone(code0) {
     $$('[data-v]').forEach((b) => (b.onclick = () => { myVote = +b.dataset.v; send('vote', { ok: !!myVote }); draw(); }));
     $$('[data-c]').forEach((b) => (b.onclick = () => { pickCell = +b.dataset.c; draw(); }));
     $$('[data-e]').forEach((b) => (b.onclick = () => { if (Date.now() - reactAt < 350) return; reactAt = Date.now(); buzz(12); try { chan.send({ type: 'broadcast', event: 'react', payload: { e: b.dataset.e } }); } catch {} }));
+    $$('[data-x]').forEach((b) => (b.onclick = () => { const i = +b.dataset.x; sellSel.has(i) ? sellSel.delete(i) : sellSel.add(i); draw(); }));
+    const sb2 = $('#sellb'); if (sb2) sb2.onclick = () => send('sell', { cells: [...sellSel] });
     const f = $('#flyb'); if (f) f.onclick = () => send('go', { cell: pickCell });
     $('#lv').onclick = leave;
   }
