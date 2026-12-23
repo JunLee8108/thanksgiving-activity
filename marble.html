@@ -142,7 +142,12 @@ input[type=text]:focus{border-color:var(--ink)}
 .tile{position:absolute;width:184px;height:170px;border-radius:18px;background:var(--frost);color:var(--ink);overflow:hidden;text-align:center;transition:background-color .5s,box-shadow .5s;padding:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 .tile .nm{height:40px;line-height:42px;font-size:26px;background:var(--rg,#CBD6EA);white-space:nowrap}
 .tile .ic{font-size:66px;line-height:1;margin-top:15px;height:68px;display:flex;align-items:center;justify-content:center;gap:6px}
-.tile .ic .bd{font-size:50px}
+.tile.built .ic{font-size:50px;gap:8px;height:84px;margin-top:5px;padding:0 6px}
+.plate{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:90px;height:80px;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(10,16,40,.28);flex-shrink:0}
+.plate .i{font-size:48px}
+.plate b{font:800 18px/1.15 var(--body);margin-top:2px;white-space:nowrap}
+.plate.l3{background:var(--lamp);box-shadow:0 0 0 4px #fff,0 4px 0 4px rgba(10,16,40,.28)}
+.tile .plate.new{animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
 .tile .ft{position:absolute;left:0;right:0;bottom:8px;font-size:23px;font-weight:800}
 .tile.own{background:var(--c);color:var(--ct);box-shadow:0 0 34px -4px var(--c)}
 .tile.own .nm{color:var(--ink)}
@@ -153,7 +158,9 @@ input[type=text]:focus{border-color:var(--ink)}
 .tile.sq .nm{background:none;color:var(--haze)}
 .tile.pickable{cursor:pointer;box-shadow:0 0 0 5px var(--lamp)}
 .tile.hit{animation:hit .7s}
-.tile .bd.new{animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
+.tile.trapped{z-index:15;overflow:visible;animation:trap .7s ease-in-out infinite alternate}
+.tile.trapped .nm{border-radius:18px 18px 0 0}
+@keyframes trap{from{box-shadow:0 0 0 5px #fff}to{box-shadow:0 0 0 13px #fff,0 0 60px 14px var(--c)}}
 @keyframes hit{0%{transform:scale(1)}35%{transform:scale(1.13)}100%{transform:scale(1)}}
 @keyframes drop{0%{transform:translateY(-90px) scale(1.5);opacity:0}100%{transform:none;opacity:1}}
 .tok{position:absolute;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#fff;border:6px solid var(--c);display:grid;place-items:center;font-size:46px;z-index:20;box-shadow:0 7px 14px rgba(10,16,40,.4);transition:left var(--mv,.2s) linear,top var(--mv,.2s) linear}
@@ -161,9 +168,10 @@ input[type=text]:focus{border-color:var(--ink)}
 .tok.hop .in{animation:hop var(--mv,.2s)}
 .tok .in{display:grid;place-items:center}
 @keyframes hop{50%{transform:translateY(-26px)}}
-.tok.fly{transition:left 1.3s cubic-bezier(.5,0,.3,1),top 1.3s cubic-bezier(.5,0,.3,1);z-index:40}
-.tok.fly .in{animation:soar 1.3s}
-@keyframes soar{50%{transform:scale(1.9)}}
+.tok .sl{display:none;position:absolute;left:50%;top:-2px;font-size:96px;line-height:1;transform:translateX(-50%)}
+.tok.fly{z-index:45;background:none;border-color:transparent;box-shadow:none}
+.tok.fly .in{position:relative;z-index:1;font-size:74px;transform:translateY(-24px)}
+.tok.fly .sl{display:block}
 
 .mid{position:absolute;left:209px;top:197px;width:1502px;height:686px;display:grid;grid-template-columns:424px 1fr;gap:30px;padding:12px}
 .tlist{display:flex;flex-direction:column;gap:9px;justify-content:center}
@@ -212,6 +220,20 @@ input[type=text]:focus{border-color:var(--ink)}
 .bigcard .fr .i{font-size:150px;margin-bottom:20px}
 .bigcard .fr h2{font-size:42px;font-weight:400;line-height:1.2}
 .bigcard .fr p{font-size:27px;line-height:1.45;color:var(--ink2);margin-top:12px;word-break:keep-all;font-weight:600}
+.trap{background:var(--c);color:var(--ct)}
+.scene .trap{width:900px;border-radius:36px;padding:22px 34px 26px;box-shadow:0 0 0 8px #fff,0 0 90px -6px var(--c);animation:slam .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes slam{from{transform:scale(.6);opacity:0}}
+.trap .who{font-size:104px;line-height:1}
+.trap .h{font-size:62px;line-height:1.2;word-break:keep-all}
+.trap .pl{display:flex;align-items:center;justify-content:center;gap:20px;margin:14px 0 8px}
+.trap .city{font-size:46px;display:inline-flex;align-items:center;gap:12px}
+.trap .city .i{font-size:62px}
+.trap .am{font-size:76px;line-height:1.15}
+.trap .why{font-size:25px;font-weight:700;opacity:.92;margin-top:4px}
+.act.trap{box-shadow:0 0 0 5px #fff}
+.act.trap .txt{color:inherit;font-size:18px;font-weight:700}
+.bdg{background:#fff;border-radius:9px;padding:3px 5px;display:grid;place-items:center}
+.li .bdg .i{font-size:22px}
 .votes{display:flex;gap:10px;margin-top:22px}
 .votes i{width:30px;height:30px;border-radius:50%;background:var(--dusk2)}
 .votes i.y{background:var(--mint)} .votes i.n{background:var(--holly)}
@@ -456,7 +478,8 @@ const E = (() => {
     function fly(to, salary) { // 썰매·카드 이동: 출발을 지나가면 월급을 받는다
       const from = me().pos;
       me().pos = to;
-      push('fly', { team: s.turn, from, to });
+      const path = []; for (let q = from; q !== to; ) { q = (q + 1) % N; path.push(q); } // 뒤에 있는 칸도 한 바퀴 돌아서 간다
+      push('fly', { team: s.turn, from, to, path });
       if (salary && to < from) { me().st.laps++; gain(s.turn, RULE.salary, 'salary'); }
     }
     function land() {
@@ -473,8 +496,8 @@ const E = (() => {
           s.step = 'build'; s.p = { cell: i, lv: own.lv + 1, cost }; push('ask', { step: 'build', cell: i }); return;
         }
         const amt = toll(s, i);
-        if (me().shield > 0) { me().shield--; push('shield', { team: s.turn, cell: i, amt }); return next(); }
-        push('toll', { team: s.turn, to: own.o, cell: i, amt });
+        if (me().shield > 0) { me().shield--; push('shield', { team: s.turn, to: own.o, cell: i, amt, lv: own.lv }); return next(); }
+        push('toll', { team: s.turn, to: own.o, cell: i, amt, lv: own.lv, group: hasGroup(s, own.o, x.region), finale: isFinale(s) });
         const real = pay(s.turn, amt, own.o);
         me().st.paid += real; s.teams[own.o].st.got += real;
         return next();
@@ -595,7 +618,7 @@ const TEAMS = [
 const REGION_COLOR = ['#FFE08F', '#BDD2FF', '#BFE8C6', '#FFC4CB'];
 const LV_ICON = ['', 'house', 'hotel', 'castle'];
 const REACTS = ['face-with-tears-of-joy', 'clapping-hands', 'face-screaming-in-fear', 'fire', 'red-heart'];
-const LIMIT = { roll: 30, buy: 40, build: 30, card: 25, mission: 90, sleigh: 45 }; // 초
+const LIMIT = { roll: 60, buy: 80, build: 60, card: 50, mission: 180, sleigh: 90 }; // 초
 const ERRORS = {
   ROOM_NOT_FOUND: '없는 방 코드예요. TV에 뜬 코드를 다시 확인해 주세요', NICKNAME_TAKEN: '이미 있는 닉네임이에요. 다시 들어온 거라면 이름 뒤에 숫자를 붙여 주세요',
   ROOM_FULL: '방이 가득 찼어요', INVALID_SESSION: '방에서 나왔어요. 다시 참가해 주세요', NOT_HOST: '이 TV로는 진행할 수 없는 방이에요',
@@ -682,7 +705,7 @@ function startTV(ses) {
   const { room_id: rid, code, token } = ses;
   let ver = 0, saving = false, dirty = false, stale = false;
   let g = null, view = null, phase = 'lobby', busy = false, paused = false, deadline = 0, left0 = 0;
-  let cfg = { rounds: 15, timer: true }, extra = [], logs = [], players = [], seen = new Set(), lastId = 0, sheet = null, chan = null, picking = false, lastTick = 0;
+  let cfg = { rounds: 15, timer: true }, extra = [], logs = [], flash = null, players = [], seen = new Set(), lastId = 0, sheet = null, chan = null, picking = false, lastTick = 0;
   mode = { wake: () => { pull(); loadPlayers(); } };
   document.title = '산타의 세계일주 TV';
   $('#app').innerHTML = `<div id="tv"><canvas id="snow"></canvas><div class="stage" id="stage"></div><canvas id="confetti"></canvas></div>`;
@@ -702,7 +725,7 @@ function startTV(ses) {
   const slotsIn = () => TEAMS.map((_, s) => s).filter((s) => members(s).length || extra.includes(s));
 
   /* ---- 저장: 행동할 때마다 전체 상태를 올린다 ---- */
-  const blob = () => ({ phase, cfg, g, busy, paused, extra, logs: logs.slice(-6), left: phase === 'play' && cfg.timer && !busy && !paused ? Math.max(1, Math.round((deadline - Date.now()) / 1000)) : null, limit: g ? LIMIT[g.step] || null : null });
+  const blob = () => ({ phase, cfg, g, busy, paused, extra, flash: busy ? flash : null, logs: logs.slice(-6), left: phase === 'play' && cfg.timer && !busy && !paused ? Math.max(1, Math.round((deadline - Date.now()) / 1000)) : null, limit: g ? LIMIT[g.step] || null : null });
   function save() { dirty = true; pump(); }
   async function pump() {
     if (saving || !dirty || stale) return;
@@ -770,7 +793,7 @@ function startTV(ses) {
     for (const e of r.ev) { try { await play(e); } catch (err) { console.error(err); } }
     for (const e of r.ev) { const l = logLine(e); if (l) logs.push(l); }
     view = r.ev.length ? r.ev[r.ev.length - 1].snap : view;
-    busy = false;
+    busy = false; flash = null;
     if (g.phase === 'over') { phase = 'over'; save(); finish(); return; }
     board(); arm(); idle(); save();
   }
@@ -831,7 +854,7 @@ function startTV(ses) {
   function skeleton() {
     view = view || snapNow();
     stage.innerHTML = E.BOARD.map((x, i) => { const [l, t] = at(i); return `<button class="tile" id="t${i}" data-i="${i}" tabindex="-1" style="left:${l}px;top:${t}px"></button>`; }).join('')
-      + g.teams.map((t, k) => `<div class="tok" id="k${k}" style="${css(t.slot)}"><div class="in">${ic(T(k).icon)}</div></div>`).join('')
+      + g.teams.map((t, k) => `<div class="tok" id="k${k}" style="${css(t.slot)}"><div class="sl">${ic('sled')}</div><div class="in">${ic(T(k).icon)}</div></div>`).join('')
       + `<div class="mid"><div class="tlist" id="tlist"></div><div class="main">
         <div class="bar"><b class="disp" id="rd"></b><span id="eve"></span><span class="sp">방 코드 ${code}</span><button id="m-pause">일시정지</button><button id="m-menu">메뉴</button></div>
         <div class="scene" id="scene"></div><div class="ctl" id="ctl"></div><div class="ttime" id="ttime"><i></i></div></div></div>`;
@@ -848,12 +871,15 @@ function startTV(ses) {
     el.style.setProperty('--rg', x.t === 'city' ? REGION_COLOR[x.region] : '');
     if (own) { const t = team(g.teams[own.o].slot); el.style.setProperty('--c', t.c); el.style.setProperty('--ct', t.t); }
     const ft = x.t === 'city' ? (own ? `통행료 ${won(E.toll(v, i))}` : won(x.price)) : x.t === 'fund' ? won(view.fund) : x.t === 'start' ? `월급 ${won(E.RULE.salary)}` : '';
-    el.innerHTML = `<div class="nm disp">${x.name}</div><div class="ic">${ic(x.icon)}${own && own.lv ? ic(LV_ICON[own.lv], 'bd' + (fresh ? ' new' : '')) : ''}</div><div class="ft">${ft}</div>`;
+    el.innerHTML = `<div class="nm disp">${x.name}</div><div class="ic">${ic(x.icon)}${own && own.lv ? plate(own.lv, fresh) : ''}</div><div class="ft">${ft}</div>`;
+    el.classList.toggle('built', !!(own && own.lv));
     if (picking && i !== E.SLEIGH && i !== E.JAIL) el.classList.add('pickable');
   }
+  const plate = (lv, fresh) => `<span class="plate l${lv}${fresh ? ' new' : ''}">${ic(LV_ICON[lv])}<b>${E.LV[lv]}</b></span>`;
   function place(k) { // 같은 칸에 여러 말이 있으면 옆으로 벌려 놓는다
     const pos = view.teams[k].pos, here = view.teams.map((t, j) => (t.pos === pos ? j : -1)).filter((j) => j >= 0);
-    here.forEach((j, n) => { const el = $('#k' + j), [l, t] = at(pos), gap = here.length > 1 ? Math.min(58, 112 / (here.length - 1)) : 0; el.style.left = l + TW / 2 + (n - (here.length - 1) / 2) * gap + 'px'; el.style.top = t + 98 + 'px'; });
+    here.forEach((j, n) => { const el = $('#k' + j), [l, t] = at(pos), built = view.cells[pos]?.lv > 0, gap = here.length > 1 ? Math.min(built ? 30 : 58, (built ? 76 : 112) / (here.length - 1)) : 0;
+      el.style.left = l + (built ? 44 + n * gap : TW / 2 + (n - (here.length - 1) / 2) * gap) + 'px'; el.style.top = t + 92 + 'px'; }); // 건물이 있으면 왼쪽에 서서 건물을 가리지 않는다
     g.teams.forEach((_, j) => $('#k' + j).classList.toggle('now', j === view.turn));
   }
   function drawTeams() {
@@ -929,7 +955,13 @@ function startTV(ses) {
         for (let q = 0; q < n; q++) { const [l, t] = at(e.path[q]); el.style.left = l + TW / 2 + 'px'; el.style.top = t + 98 + 'px'; el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); snd.hop(q); await wait(ms); }
         el.classList.remove('hop'); upd(); board(); hit(e.path[n - 1]); await wait(350); break;
       }
-      case 'fly': { const el = $('#k' + k); el.classList.add('fly'); snd.whoosh(); upd(); place(k); await wait(1400); el.classList.remove('fly'); board(); hit(e.to); await wait(300); break; }
+      case 'fly': { // 썰매도 말처럼 판을 따라 앞으로 돈다
+        const el = $('#k' + k), n = e.path.length, ms = Math.max(85, Math.min(210, 2300 / n)); el.style.setProperty('--mv', ms / SP / 1000 + 's');
+        scene({ pic: 'sled', t: `${x2name(e.to)} 출발!`, s: e.to < e.from ? '한 바퀴 돌아서 가요' : '' });
+        E.BOARD.forEach((_, i) => tile(i)); el.classList.add('fly'); snd.whoosh(); await wait(350);
+        for (let q = 0; q < n; q++) { const [l, t] = at(e.path[q]); el.style.left = l + TW / 2 + 'px'; el.style.top = t + 92 + 'px'; if (q % 7 === 6) snd.bells(3); await wait(ms); }
+        el.classList.remove('fly'); upd(); board(); hit(e.to); await wait(450); break;
+      }
       case 'gain': {
         upd(); drawTeams(); float(k, e.amt); snd.coin(); if (e.why === 'fund') tile(E.BOARD.findIndex((b) => b.t === 'fund'));
         if (e.why === 'salary') { scene({ pic: 'coin', t: `월급 ${won(e.amt)}`, s: `${nm(k)}이 출발을 지나갔어요` }); await wait(1100); }
@@ -940,8 +972,8 @@ function startTV(ses) {
         upd(); drawTeams(); float(e.from, -e.amt); if (e.to !== 'fund') float(e.to, e.amt); else tile(E.BOARD.findIndex((b) => b.t === 'fund'));
         if (e.amt) snd.coin(); if (e.short > 0) { scene({ pic: 'money-with-wings', t: '지갑이 텅 비었어요', s: `모자란 ${won(e.short)}원은 크리스마스니까 봐줄게요` }); await wait(1500); } else await wait(1000); break;
       }
-      case 'toll': snd.lose(); hit(e.cell); scene({ pic: x.icon, t: `통행료 ${won(e.amt)}`, s: `${nm(k)}이 ${nm(e.to)} 도시 ${x.name}에 도착했어요` }); await wait(1700); break;
-      case 'shield': upd(); drawTeams(); snd.tada(); scene({ pic: 'ticket', t: '면제권 사용!', s: `통행료 ${won(e.amt)}을 안 내도 돼요` }); await wait(2000); break;
+      case 'toll': caught(e); snd.lose(); await wait(3600); break;
+      case 'shield': caught(e); snd.lose(); await wait(2400); upd(); drawTeams(); snd.tada(); scene({ pic: 'ticket', t: '면제권 사용!', s: `통행료 ${won(e.amt)}을 안 내도 돼요` }); await wait(2000); break;
       case 'sell': upd(); board(); snd.bad(); scene({ pic: 'money-with-wings', t: `${eul(e.cells.map((i) => E.BOARD[i].name).join(', '))} 팔았어요`, s: `${nm(k)}의 돈이 모자라서 산 값의 70%에 팔았어요` }); await wait(2300); break;
       case 'buy': upd(); board(); tile(e.cell, true); hit(e.cell); float(k, -e.amt); snd.build(); scene({ pic: e.lv ? LV_ICON[e.lv] : x.icon, t: `${eul(x.name)} 샀어요`, s: e.group ? `${E.REGIONS[x.region]} 세 곳 확보! 이 지역 통행료가 1.5배예요` : `${nm(k)}의 도시가 됐어요` }); if (e.group) { confetti(); snd.tada(); } await wait(e.group ? 2600 : 1500); break;
       case 'build': upd(); board(); tile(e.cell, true); hit(e.cell); float(k, -e.amt); snd.build(); scene({ pic: LV_ICON[e.lv], t: `${x.name}에 ${E.LV[e.lv]} 완공`, s: `이제 통행료가 ${won(E.toll(vs(), e.cell))}이에요` }); if (e.lv === 3) { confetti(); snd.tada(); } await wait(1900); break;
@@ -964,6 +996,14 @@ function startTV(ses) {
       case 'turn': upd(); board(); snd.turn(); break;
       default: upd();
     }
+  }
+  const x2name = (i) => ro(E.BOARD[i].name);
+  function caught(e) { // 남의 도시에 걸렸을 때: 주인 팀 색으로 크게 알리고, 폰에도 같은 순간에 띄운다
+    const x = E.BOARD[e.cell], why = [e.group && '같은 지역 세 곳이라 1.5배', e.finale && '마지막 3라운드라 2배'].filter(Boolean).join(', ');
+    flash = { kind: e.t, from: e.team, to: e.to, cell: e.cell, amt: e.amt, lv: e.lv }; save();
+    scene({ html: `<div class="trap" style="${css(g.teams[e.to].slot)}"><div class="who">${ic(T(e.to).icon)}</div><div class="h disp">${nm(e.to)}의 도시에 걸렸어요!</div>
+      <div class="pl"><span class="city disp">${ic(x.icon)}${x.name}</span>${e.lv ? plate(e.lv) : ''}</div><div class="am disp">통행료 ${won(e.amt)}</div>${why ? `<div class="why">${why}</div>` : ''}</div>` });
+    $('#t' + e.cell).classList.add('trapped');
   }
   function hit(i) { const el = $('#t' + i); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
   function logLine(e) { // 폰의 '방금 있었던 일'
@@ -1135,25 +1175,32 @@ function startPhone(code0) {
     if (k < 0) { app.innerHTML = `<div class="wrap"><h2 class="p-title disp">어느 팀에 들어갈까요?</h2><div class="card">${teamGrid(null)}</div></div>`; wireTeams(); return; }
     const rk = E.ranking(g), my = g.teams[k], place = rk.findIndex((r) => r.t === k) + 1, mine = g.turn === k, hide = st.busy;
     if (g.seq !== lastSeq || (!st.busy && drawKey(g) !== shown)) { if (!st.busy && mine && st.phase === 'play' && drawKey(g) !== shown) buzz([60, 40, 60]); if (!st.busy) shown = drawKey(g); if (g.seq !== lastSeq) { pickCell = null; myVote = null; } lastSeq = g.seq; }
+    const fk = st.busy && st.flash ? g.seq + ':' + st.flash.cell : ''; if (fk && fk !== lastFlash && (st.flash.from === k || st.flash.to === k)) buzz([120, 60, 120]); lastFlash = fk;
     const scroll = $('.pick')?.scrollTop || 0;
     const cities = E.cellsOf(g, k);
     app.innerHTML = `<div class="wrap">
       <div class="p-head" style="${css(me.team)}">${ic(t.icon)}<div><div class="nm">${t.name}, ${esc(me.nickname)}</div><div class="cash disp">${hide ? '···' : won(my.cash)}</div></div><div class="rk">${hide ? '' : `${place}등<br>총 ${won(rk[place - 1].total)}`}</div></div>
       ${until && !hide && st.phase === 'play' ? '<div class="tbar" id="tb"><i></i></div>' : ''}
-      <div class="card act ${mine && !hide && !st.paused && st.phase === 'play' ? 'mine' : ''}">${panel(g, k, mine, rk, place)}</div>
+      <div class="card act ${mine && !hide && !st.paused && st.phase === 'play' ? 'mine' : ''} ${hide && st.flash && (st.flash.from === k || st.flash.to === k) ? 'trap' : ''}" ${hide && st.flash ? `style="${css(g.teams[st.flash.to].slot)}"` : ''}>${panel(g, k, mine, rk, place)}</div>
       <div class="reacts">${REACTS.map((e) => `<button data-e="${e}" aria-label="반응 보내기">${ic(e)}</button>`).join('')}</div>
-      ${hide ? '' : `<h3 class="sec disp">우리 도시</h3><div class="list">${cities.map((i) => `<div class="li">${ic(E.BOARD[i].icon)}<div>${E.BOARD[i].name} <small>${E.REGIONS[E.BOARD[i].region]}, ${E.LV[g.cells[i].lv]}</small></div><div class="r">통행료 ${won(E.toll(g, i))}</div></div>`).join('') || '<p class="empty">아직 산 도시가 없어요.</p>'}</div>
+      ${hide ? '' : `<h3 class="sec disp">우리 도시</h3><div class="list">${cities.map((i) => `<div class="li">${ic(E.BOARD[i].icon)}${g.cells[i].lv ? `<span class="bdg">${ic(LV_ICON[g.cells[i].lv])}</span>` : ''}<div>${E.BOARD[i].name} <small>${E.REGIONS[E.BOARD[i].region]}, ${E.LV[g.cells[i].lv]}</small></div><div class="r">통행료 ${won(E.toll(g, i))}</div></div>`).join('') || '<p class="empty">아직 산 도시가 없어요.</p>'}</div>
       <h3 class="sec disp">순위</h3><div class="list">${rk.map((r) => `<div class="li ${r.t === k ? 'me' : ''}">${ic(TEAMS[g.teams[r.t].slot].icon)}<div>${TEAMS[g.teams[r.t].slot].name}</div><div class="r">${won(r.total)}<br><small>현금 ${won(g.teams[r.t].cash)}</small></div></div>`).join('')}</div>
       ${st.logs?.length ? `<h3 class="sec disp">방금 있었던 일</h3><div class="list">${st.logs.slice().reverse().map((l) => `<div class="li">${ic(TEAMS[l.slot].icon)}<div>${esc(l.text)}</div></div>`).join('')}</div>` : ''}`}
       <button class="mini" id="lv">방에서 나가기</button></div>`;
     if ($('.pick')) $('.pick').scrollTop = scroll;
     wire(g); clock();
   }
-  let shown = '';
+  let shown = '', lastFlash = '';
   const drawKey = (g) => g.seq + ':' + g.step + ':' + g.turn;
   function panel(g, k, mine, rk, place) {
     const pic = (n) => `<div class="pic">${ic(n)}</div>`, box = (p, b, t = '') => `${pic(p)}<div class="big disp">${b}</div>${t ? `<div class="txt">${t}</div>` : ''}`;
     if (st.phase === 'over') return box(place === 1 ? 'trophy' : 'party-popper', place === 1 ? '우승이에요!' : `${place}등으로 끝났어요`, `총자산 ${won(rk[place - 1].total)}<br>자세한 결과는 TV에서 확인하세요`);
+    if (st.busy && st.flash) {
+      const f = st.flash, x = E.BOARD[f.cell], A = TEAMS[g.teams[f.from].slot].name, B = TEAMS[g.teams[f.to].slot].name, where = `${x.name}${f.lv ? ' ' + E.LV[f.lv] : ''}, 통행료 ${won(f.amt)}`;
+      if (f.from === k) return box(TEAMS[g.teams[f.to].slot].icon, `${B}의 도시에<br>걸렸어요!`, where + (f.kind === 'shield' ? '<br><b>면제권이 있어서 안 내도 돼요</b>' : ''));
+      if (f.to === k) return box(x.icon, `${A}이 우리 도시에<br>걸렸어요!`, where + (f.kind === 'shield' ? '<br>하지만 면제권을 썼어요' : ''));
+      return box(x.icon, `${A}이 ${B}의<br>도시에 걸렸어요!`, where);
+    }
     if (st.busy) return box('television', 'TV를 보세요');
     if (st.paused) return box('hot-beverage', '잠깐 쉬는 중', 'TV에서 계속하기를 누르면 이어서 해요');
     const who = TEAMS[g.teams[g.turn].slot].name, wait = sent === g.seq, dis = wait ? 'disabled' : '';
