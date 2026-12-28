@@ -912,6 +912,8 @@ Object.assign(VIEW, {
     if (!tm) return void paint(app, head(lab) + '<div class="wait"><p class="lead">다음 판부터 함께해요.</p></div>');
     const i = tm.who.findIndex((x) => x.id === m.id), k = g.step, turn = tm.who[k - 1];
     if (i === k - 1 && !tm.dn && !(sent === `${g.round}-${k}`)) return relayTurn(m, g, tm);
+    if (i === k - 1) { const d = myPic?.id === `${g.round}-${k}` && g.ph === 'draw' ? myPic.d : null; pad = null;
+      return void paint(app, head(lab, gclock()) + `<h1 class="gh">${g.ph === 'guess' ? '답을 냈어요' : '다 그렸어요'}</h1><p class="lead">다른 팀이 끝나면 넘어가요.</p>${d ? `<div class="pic" style="margin-top:16px">${picSVG(d)}</div>` : ''}`); }
     pad = null;
     if (i > k - 1) return void paint(app, head(lab, gclock()) + `<div class="wait"><p class="big">${i === k ? '다음은 나예요' : `${i + 1}번째예요`}</p><p class="lead">${i === k ? (i === g.steps - 1 ? '그림을 보고 답을 맞혀요. 폰을 보고 있어 주세요.' : `앞 그림이 ${g.look}초만 보여요. 폰을 보고 있어 주세요.`) : `지금은 ${who(turn.name)}님이 그리고 있어요.`}</p></div>`);
     const n = g.ph === 'guess' ? g.steps - 1 : k - 1 + (tm.dn ? 1 : 0);
@@ -954,7 +956,7 @@ Object.assign(VIEW, {
     if ($('#gl')) $('#gl').onclick = () => { sheet(`<h2>선물 이름 적기</h2><p></p><input id="gi" maxlength="20" placeholder="예: 무드등"><button class="b" id="gs" style="margin-top:14px">저장</button>`); $('#gs').onclick = async (e) => { if (await act(() => gact('label', { no: mine.no, t: $('#gi').value }), e.currentTarget)) closeSheet(); }; };
   },
 });
-let telePick = null, openNo = null, sent = null, pad = null, gsel = null;
+let telePick = null, openNo = null, sent = null, pad = null, gsel = null, myPic = null;
 const chainHTML = (t, g, n = g.steps - 1) => `<div class="chain">${t.who.slice(0, Math.min(n, g.steps - 1)).map((p, i) => { const v = getPic(g.round, t.t, i + 1); return `<figure><div class="pic">${v ? picSVG(v.d) : ''}</div><figcaption>${i + 1}. ${who(p.name)}${v && !v.by ? ' (시간 초과)' : ''}</figcaption></figure>`; }).join('')}</div>`;
 
 /* ---------- 그림 릴레이: 내 차례 ---------- */
@@ -983,7 +985,7 @@ function drawPad(cv, key) {
 }
 async function relaySend() {
   const g = S?.g; if (!g || S.game !== 'relay') return; const r = g.round, s = g.step, id = `${r}-${s}`; if (sent === id) return;
-  const d = g.ph === 'guess' ? { r, s, t: $('#rg')?.value || '' } : { r, s, d: pad?.s || [] }; sent = id; app._h = null; delete app.dataset.rk; render();
+  const d = g.ph === 'guess' ? { r, s, t: $('#rg')?.value || '' } : { r, s, d: pad?.s || [] }; sent = id; if (d.d) myPic = { id, d: d.d }; app._h = null; delete app.dataset.rk; render();
   for (let k = 0; k < 4; k++) { try { await gact(g.ph === 'guess' ? 'guess' : 'pic', d); break; } catch { await wait(700); } } pull();
 }
 function relayClock() {
