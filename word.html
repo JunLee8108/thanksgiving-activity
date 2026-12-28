@@ -327,6 +327,13 @@ h1.disp.tvq{font-size:88px;margin-top:70px;max-width:1300px}
 .tvgifts h2 .clock{font-size:44px}
 .tvgrid.sm div{min-height:106px;font-size:24px;padding:8px 12px}
 .tvgrid.sm small{font-size:19px}
+.sheet .top{position:sticky;top:-24px;z-index:2;background:#fff;margin:-24px -20px 0;padding:14px 20px 8px}
+/* 폰에서는 아래에서 올라오고, PC에서는 가운데에 뜬다 */
+@media (min-width:700px){
+  .sheet{align-items:center;padding:32px}
+  .sheet>div{max-height:min(84dvh,820px);padding:28px 28px 32px;scrollbar-gutter:stable}
+  .sheet .top{top:-28px;margin:-28px -28px 0;padding:18px 28px 10px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
