@@ -79,11 +79,13 @@ input.code{font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-siz
 .flap{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.45,.05,.3,1)}
 .flap i{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flap i+i{background:var(--vc)}
+.fold::after{content:"";position:absolute;inset:0;pointer-events:none;border:2px solid var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M0 0l100 100M100 0L0 100' stroke='%231C2140'/%3E%3C/svg%3E") center/100% 100%}
+.fold.open::after{opacity:0}
 .flap.n{transform-origin:top}.flap.s{transform-origin:bottom}.flap.w{transform-origin:left}.flap.e{transform-origin:right}
 .flap.n i{background:#fff;clip-path:polygon(0 0,100% 0,50% 50%)}
 .flap.e i{background:#F1F4F7;clip-path:polygon(100% 0,100% 100%,50% 50%)}
-.flap.s i{background:#DDE4EA;clip-path:polygon(0 100%,100% 100%,50% 50%)}
-.flap.w i{background:#E8EDF2;clip-path:polygon(0 0,0 100%,50% 50%)}
+.flap.s i{background:#C9D3DD;clip-path:polygon(0 100%,100% 100%,50% 50%)}
+.flap.w i{background:#DAE2E9;clip-path:polygon(0 0,0 100%,50% 50%)}
 .flap.n i+i{background:var(--vc);clip-path:polygon(0 100%,100% 100%,50% 50%);transform:rotateX(180deg)}
 .flap.s i+i{background:var(--vc);clip-path:polygon(0 0,100% 0,50% 50%);transform:rotateX(180deg)}
 .flap.e i+i{background:var(--vc);clip-path:polygon(0 0,0 100%,50% 50%);transform:rotateY(180deg)}
@@ -218,7 +220,7 @@ body.tv #app{max-width:none;padding:0;margin:0}
 </head>
 <body>
 <div id="conn" role="status" hidden></div>
-<main id="app"></main>
+<main id="app"><p class="lead">불러오는 중이에요</p></main>
 <div id="dock" hidden></div>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -399,7 +401,7 @@ function bindRoster() {
 
 /* ================= 겹쳐 뜨는 창 ================= */
 function sheet(html, onClose) {
-  layer.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div>${html}</div></div>`; layer._h = null; layer._close = onClose;
+  layer.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div tabindex="-1" style="outline:0">${html}</div></div>`; layer._h = null; layer._close = onClose; $('.sheet>div', layer).focus({ preventScroll: true });
   $('.sheet', layer).onclick = (e) => { if (e.target.classList.contains('sheet') || e.target.closest('[data-x]')) closeSheet(); };
 }
 function closeSheet() { $('#toast').classList.remove('show'); const f = layer._close; layer._close = null; layer.innerHTML = ''; layer._h = null; manage = false; openPerson = null; f && f(); }
