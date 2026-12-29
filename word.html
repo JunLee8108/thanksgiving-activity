@@ -334,11 +334,22 @@ h1.disp.tvq{font-size:88px;margin-top:70px;max-width:1300px}
   .sheet>div{max-height:min(84dvh,820px);padding:28px 28px 32px;scrollbar-gutter:stable}
   .sheet .top{top:-28px;margin:-28px -28px 0;padding:18px 28px 10px}
 }
+#tb{position:sticky;top:0;z-index:46;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;padding-top:max(6px,env(safe-area-inset-top));background:#FFC61A;color:var(--ink);font-weight:700;font-size:15px}
+#tb select{flex:1;min-width:0;max-width:320px;min-height:38px;padding:4px 8px;font:600 15px var(--ui);color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:0}
+#tb button{min-height:38px;padding:4px 12px;font-weight:700;background:var(--ink);color:#fff;margin-left:auto;white-space:nowrap}
+body.tv #tb{position:fixed;left:50%;top:0;transform:translateX(-50%);min-height:0;padding:4px 18px;z-index:60}
+.tcomp{background:var(--tc);color:var(--tt);padding:12px 16px;margin-bottom:8px;font-weight:600}
+.tcomp b{font:800 20px/1.3 var(--disp)}
+.tcomp p{margin:4px 0 0;line-height:1.6}
+.tcomp small{font-size:14px;font-weight:500;opacity:.85}
+.tcomp em{display:block;font-style:normal;font-size:15px;margin-top:4px;font-weight:500}
+.tcomp span{display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="conn" role="status" hidden></div>
+<div id="tb" hidden></div>
 <main id="app"><p class="lead">불러오는 중이에요</p></main>
 <div id="dock" hidden></div>
 <div id="layer"></div>
@@ -430,6 +441,8 @@ let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.clas
 let lock = null; async function stayAwake() { try { if (!lock || lock.released) lock = await navigator.wakeLock.request('screen'); } catch {} }
 const page = location.origin + location.pathname;
 const base = (code) => page + '?code=' + code;
+// 테스트 방에서 한 일이 진짜 방의 입장 기록을 지우지 않게, 방 코드가 같을 때만 지운다
+const forget = () => { if (ls.get('word-ses')?.code === code) ls.del('word-ses'); };
 
 /* ================= 상태 ================= */
 let code = (Q.get('tv') || Q.get('code') || '').trim().toUpperCase();
@@ -450,9 +463,9 @@ async function pull() {
     if (tk !== token || hk !== host || cd !== code) { again = true; return; } // 기다리는 사이 입장하거나 진행자가 됐으면 옛 답은 버린다
     off = r.now - Date.now(); lastPull = Date.now(); S = r;
     $('#conn').hidden = true;
-    if (token && !r.me) { token = null; ls.del('word-ses'); pickMok = null; closeSheet(); toast('연결이 풀렸어요. 이름을 다시 골라 주세요'); }
+    if (token && !r.me) { token = null; forget(); pickMok = null; if (!r.test) { closeSheet(); toast('연결이 풀렸어요. 이름을 다시 골라 주세요'); } }
     if (host && !r.host) setHost(null);
-    listen(r.room_id);
+    listen(r.room_id); testMode();
     render();
   } catch (e) {
     if (String(e?.message).includes('ROOM_NOT_FOUND')) { code = ''; S = null; history.replaceState(null, '', page); home('없는 방 코드예요. 코드를 다시 확인해 주세요'); }
@@ -465,7 +478,7 @@ function listen(rid) {
   chan = sb.channel('word-' + rid).on('postgres_changes', { event: '*', schema: 'public', table: 'word_signals', filter: 'room_id=eq.' + rid }, soon)
     .subscribe((st) => { const was = live; live = st === 'SUBSCRIBED'; if (live && !was) soon(); });
 }
-setInterval(() => { if (code && document.visibilityState === 'visible' && Date.now() - lastPull > (live ? 20000 : 4000)) pull(); }, 1000);
+setInterval(() => { if (code && (document.visibilityState === 'visible' || S?.test) && Date.now() - lastPull > (live ? 20000 : 4000)) pull(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { stayAwake(); pull(); } else flushPrayer(); });
 addEventListener('online', pull); addEventListener('pageshow', () => { if (S) pull(); });
 async function act(fn, btn) { if (btn) btn.disabled = true; try { await fn(); await pull(); return true; } catch (e) { toast(errMsg(e)); if (/NOT_HOST/.test(e?.message)) setHost(null); pull(); return false; } finally { if (btn) btn.disabled = false; } }
@@ -604,7 +617,7 @@ const VIEW = {
       <ul class="who">${[...MOKS.map((x) => x[0]), '손님'].filter((k) => S.people.some((p) => p.mokjang === k)).map((k) => `<li><b>${k}</b><div>${S.people.filter((p) => p.mokjang === k).map((p) => `<span class="${p.present ? 'in' : 'out'}">${esc(p.name)}</span>`).join(', ') || '<span class="out">없음</span>'}</div></li>`).join('')}</ul>
       <p class="hint">흐린 이름은 아직 안 온 분이에요.</p>
       <div class="push" style="padding-top:20px"><button class="txt" id="lw">이름을 잘못 골랐어요</button></div>`))
-      $('#lw').onclick = (e) => act(async () => { await rpc('word_leave', { p_token: token }); token = null; ls.del('word-ses'); }, e.currentTarget);
+      $('#lw').onclick = (e) => act(async () => { await rpc('word_leave', { p_token: token }); token = null; forget(); }, e.currentTarget);
   },
   draw() {
     if (chosen === null) {
@@ -747,7 +760,7 @@ function paintManage() {
   const row = (p) => { const x = px.get(p.id), v = word && x?.verse;
     const st = !p.present ? '아직 안 옴' : !p.phone ? (v ? `폰 없음, ${VERSES[v].s} 그림` : '폰 없이 입장') : word && !lobby ? (p.drawn ? '뽑음' : '아직 안 뽑음') : p.gift > 0 ? `선물 ${p.gift}번` : p.gift === 0 ? '선물 없음' : '입장';
     return `<li><button class="p" data-p="${p.id}" aria-expanded="${openPerson === p.id}">${v ? sym(v, K, '#fff') : p.team ? `<i class="tdot" style="${tCss(p.team)}"></i>` : ''}${esc(p.name)}<span>${st}</span></button>${openPerson === p.id ? `<div class="act" style="flex-wrap:wrap">
-      ${p.present ? (p.phone ? '<button class="mini" data-a="unlink">폰 연결 풀기</button>' : '') + '<button class="mini" data-a="gift">선물 번호</button>' + (p.team ? '<button class="mini" data-a="team">팀 옮기기</button>' : '') + '<button class="mini red" data-a="absent">빼기</button>' : '<button class="mini" data-a="present">폰 없이 입장시키기</button>'}</div>` : ''}</li>`; };
+      ${p.present ? (p.phone ? '<button class="mini" data-a="unlink">폰 연결 풀기</button>' : '') + '<button class="mini" data-a="gift">선물 번호</button>' + (p.team ? '<button class="mini" data-a="team">팀 옮기기</button>' : '') + '<button class="mini red" data-a="absent">빼기</button>' : '<button class="mini" data-a="present">폰 없이 입장시키기</button>' + (S.test ? '<button class="mini" data-a="bot">늦게 입장시키기</button>' : '')}</div>` : ''}</li>`; };
   if (!paint(el, `<div class="top"><h2>관리</h2><button class="txt" data-x>닫기</button></div>
     ${playing ? `<div class="minis" style="margin-top:14px"><button class="mini" id="mp">${S.g.paused ? '계속하기' : '잠깐 멈추기'}</button><button class="mini" id="mm">30초 더</button><button class="mini" id="mq">게임 그만하기</button></div>` : ''}
     ${word && !lobby ? `<h3>단계 바꾸기</h3><div class="steps">${PHASES.map(([k, t]) => `<button data-ph="${k}" class="${S.phase === k ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -757,8 +770,9 @@ function paintManage() {
     <h3>여분 선물 번호</h3><p style="margin:0 0 6px">빈손으로 온 사람을 위해 준비한 선물이에요.</p>${S.extras.length ? `<div class="chips">${S.extras.map((n) => `<button class="chip" data-ex="${n}" aria-label="${n}번 지우기">${n} 지우기</button>`).join('')}</div>` : ''}<form class="inrow" id="xf"><input id="xn" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="여분 선물 번호" placeholder="번호"><button class="b">추가</button></form>
     <h3>TV 화면</h3><p style="margin:0 0 10px">노트북에서 아래 주소를 열어 TV에 띄우세요.</p><div class="minis"><a class="mini" href="${page}?tv=${S.code}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">TV 화면 열기</a><button class="mini" id="mt">TV 주소 복사</button><button class="mini" id="mc">참가 링크 복사</button></div>
     ${MOK_NAMES.filter((m) => m !== '손님' || S.people.some((p) => p.mokjang === m)).map((m) => `<h3>${mokN(m)}</h3><ul class="ppl">${S.people.filter((p) => p.mokjang === m).map(row).join('') || '<li class="dim">명단 없음</li>'}</ul>`).join('')}
+    ${S.test ? '' : '<h3>테스트</h3><p style="margin:0 0 10px">지금 명단이 모두 온 것처럼 채운 연습용 방을 새 탭에 열어요. 이 방에는 영향이 없어요.</p><button class="b line" id="mx">테스트 방 열기</button>'}
     <h3>명단과 초기화</h3><button class="b line" id="ma">사람 추가하기</button>${S.game === 'menu' ? '<button class="b line" id="mr">명단 통째로 바꾸기</button>' : ''}
-    ${word && S.phase === 'draw' ? '<button class="b line" id="ms">짝 다시 섞기</button>' : ''}${word && !lobby ? '<button class="b line" id="m0">말씀 뽑기 처음부터</button>' : ''}<button class="b line" id="m1" style="color:var(--alert)">모두 내보내고 처음으로</button>`)) return;
+    ${word && S.phase === 'draw' ? '<button class="b line" id="ms">짝 다시 섞기</button>' : ''}${word && !lobby ? '<button class="b line" id="m0">말씀 뽑기 처음부터</button>' : ''}<button class="b line" id="m1" style="color:var(--alert)">${S.test ? '테스트 방 새로 만들기' : '모두 내보내고 처음으로'}</button>`)) return;
   const on = (id, f) => { const b = $(id, el); if (b) b.onclick = f; };
   $$('[data-ph]', el).forEach((b) => b.onclick = () => act(() => go(b.dataset.ph, { share: SHARE_MIN, pray: PRAY_MIN }[b.dataset.ph]), b));
   $$('[data-t]', el).forEach((b) => b.onclick = () => act(() => post('word_host_timer', { p_add: b.dataset.t ? +b.dataset.t : null }), b));
@@ -766,7 +780,7 @@ function paintManage() {
   $$('[data-a]', el).forEach((b) => b.onclick = () => { const id = openPerson, p = S.people.find((x) => x.id === id), a = b.dataset.a;
     if (a === 'gift') { sheet(`<h2>${esc(p.name)}님 선물 번호</h2><p>빈손으로 왔으면 0을 넣어 주세요.</p><input id="pg" inputmode="numeric" maxlength="2" value="${p.gift ?? ''}"><button class="b" id="ps" style="margin-top:14px">저장</button>`); $('#ps').onclick = async (e) => { if (await act(() => post('word_host_gift', { p_person: id, p_no: +$('#pg').value || 0 }), e.currentTarget)) openManage(); }; return; }
     if (a === 'team') { sheet(`<h2>${esc(p.name)}님 팀 옮기기</h2><p></p>${teamsNow().map((t) => `<button class="gpick" data-tt="${t}"><i class="tdot" style="${tCss(t)};margin-right:10px"></i>${tn(t)}<small>${members(t).length}명</small></button>`).join('')}`); $$('[data-tt]').forEach((x) => x.onclick = async () => { if (await act(() => post('word_host_move', { p_person: id, p_team: +x.dataset.tt }), x)) openManage(); }); return; }
-    act(() => post(a === 'absent' ? 'word_host_absent' : 'word_host_present', { p_person: id }), b).then((ok) => { if (ok) { openPerson = null; if (manage) paintManage(); } }); });
+    act(() => post(a === 'absent' ? 'word_host_absent' : a === 'bot' ? 'word_host_bot_in' : 'word_host_present', { p_person: id }), b).then((ok) => { if (ok) { openPerson = null; if (manage) paintManage(); } }); });
   $$('[data-gk]', el).forEach((b) => b.onclick = () => { manage = false; gameSheet(b.dataset.gk); });
   $$('[data-ex]', el).forEach((b) => b.onclick = () => act(() => post('word_host_gift', { p_person: null, p_no: +b.dataset.ex }), b));
   const xf = $('#xf', el); xf.onsubmit = (e) => { e.preventDefault(); const n = +$('#xn').value; if (!(n >= 1 && n <= 99)) return toast('1부터 99까지 숫자로 입력해 주세요'); if (S.extras.includes(n)) return toast('이미 넣은 번호예요'); $('#xn').value = ''; act(() => post('word_host_gift', { p_person: null, p_no: n })); };
@@ -781,7 +795,7 @@ function paintManage() {
     $('#rs').onclick = async (e) => { const { rows, bad } = parseRoster($('#ros').value); if (bad.length) return toast('읽지 못한 줄을 먼저 고쳐 주세요'); if (await act(() => post('word_host_roster', { p_rows: rows }), e.currentTarget)) { closeSheet(); toast('명단을 저장했어요'); } }; });
   on('#ms', () => ask('짝을 다시 섞을까요?', '이미 뽑은 사람도 새 종이를 다시 펼쳐야 해요.', '다시 섞기', () => post('word_host_start')));
   on('#m0', () => ask('말씀 뽑기를 처음부터 할까요?', '뽑은 말씀, 짝꿍, 기도제목이 모두 지워져요. 입장한 사람과 팀은 그대로예요.', '처음부터', () => post('word_host_reset', { p_all: false })));
-  on('#m1', () => ask('모두 내보낼까요?', '팀, 점수, 선물 번호, 말씀, 기도제목이 모두 지워지고 이름을 다시 골라야 해요.', '모두 내보내기', () => post('word_host_reset', { p_all: true })));
+  on('#mx', () => openTest()); if (S.test) on('#m1', () => openTest(count().in, true)); else on('#m1', () => ask('모두 내보낼까요?', '팀, 점수, 선물 번호, 말씀, 기도제목이 모두 지워지고 이름을 다시 골라야 해요.', '모두 내보내기', () => post('word_host_reset', { p_all: true })));
 }
 const typing2 = (el) => { const a = document.activeElement; return a && el.contains(a) && a.tagName === 'INPUT' && a.value !== ''; };
 
@@ -893,7 +907,7 @@ Object.assign(VIEW, {
       ${S.points.length ? `<div class="block"><h2>점수</h2>${rankHTML()}</div>` : ''}
       ${t ? '' : `<ul class="who">${[...MOKS.map((x) => x[0]), '손님'].map((k) => [k, S.people.filter((p) => p.mokjang === k)]).filter(([k, l]) => l.length).map(([k, l]) => `<li><b>${k}</b><div>${l.map((p) => `<span class="${p.present ? 'in' : 'out'}">${who(p.name)}</span>`).join(', ')}</div></li>`).join('')}</ul><p class="hint">흐린 이름은 아직 안 온 분이에요.</p>`}
       <div class="push" style="padding-top:20px">${t ? '' : '<button class="txt" id="lw">이름을 잘못 골랐어요</button>'}</div>`)) {
-      bindGift(); if ($('#lw')) $('#lw').onclick = (e) => act(async () => { await rpc('word_leave', { p_token: token }); token = null; ls.del('word-ses'); }, e.currentTarget);
+      bindGift(); if ($('#lw')) $('#lw').onclick = (e) => act(async () => { await rpc('word_leave', { p_token: token }); token = null; forget(); }, e.currentTarget);
     }
   },
   tele(m) {
@@ -1124,6 +1138,100 @@ function tvGame(st) {
 }
 function tvQR() { const e = $('.tvqr .qr'); if (e) try { new QRCode(e, { text: base(S.code), width: 400, height: 400, colorDark: K, colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch {} }
 
+
+/* ================= 테스트 방: 가상 참가자 ================= */
+let bots = {}, botSig = '', viewId = null, botsOff = false, testOpen = false, testN = null;
+const viewKey = () => 'word-view-' + code;
+const act2 = (id, a, d) => rpc('word_act', { p_token: bots[id], p_act: a, p_data: d || {} });
+async function openTest(n, same) {
+  const w = same ? null : window.open('about:blank', '_blank');
+  try {
+    const r = await rpc('word_host_test', { p_host: host, p_n: n ?? null }), m = ls.get('word-host') || {}, old = ls.get('word-test'); if (old) delete m[old]; m[r.code] = r.host; ls.set('word-host', m); ls.set('word-test', r.code);
+    const u = page + '?code=' + r.code + (TAG ? '&p=' + TAG.slice(1) : ''); if (w) w.location.replace(u); else location.href = u;
+  } catch (e) { w?.close(); toast(errMsg(e)); }
+}
+function setView(id) {
+  viewId = id; token = bots[id] || null; try { sessionStorage.setItem(viewKey(), id); } catch {}
+  pickMok = null; sent = null; pad = null; telePick = null; myPic = null; gsel = null; openNo = null; chosen = null; giftEdit = false; pics.clear(); delete app.dataset.rk; cur = ''; app._h = null; app.innerHTML = ''; pull();
+}
+async function loadBots() {
+  try { bots = await rpc('word_host_bots', { p_host: host }); } catch { botSig = ''; return; }
+  const on = S.people.filter((p) => bots[p.id]); if (viewId && bots[viewId]) { if (token !== bots[viewId]) setView(viewId); return; }
+  let s = null; try { s = sessionStorage.getItem(viewKey()); } catch {} const t = bots[s] ? s : on[0]?.id; if (t) setView(t);
+}
+function testMode() {
+  const b = $('#tb'); b.hidden = !S.test; document.body.classList.toggle('test', !!S.test); if (!S.test) return;
+  if (TV || !S.host) return void paint(b, '<span>테스트 방</span>');
+  const sig = S.people.filter((p) => p.present && p.phone).map((p) => p.id).sort().join(); if (sig !== botSig) { botSig = sig; loadBots(); }
+  if (paint(b, `<span>테스트 방</span><select id="tw" aria-label="누구 폰으로 볼지 고르기">${MOK_NAMES.map((m) => { const l = S.people.filter((p) => p.mokjang === m && bots[p.id]); return l.length ? `<optgroup label="${mokN(m)}">${l.map((p) => `<option value="${p.id}" ${p.id === viewId ? 'selected' : ''}>${esc(p.name)}님 폰${p.team ? ` (${tn(p.team)})` : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}</select><button id="ts">구성 보기</button>`)) {
+    $('#tw').onchange = (e) => { setView(e.target.value); e.target.blur(); }; $('#ts').onclick = () => { testN = count().in; sheet('<div id="tq"></div>', () => { testOpen = false; }); testOpen = true; paintTest(); };
+  }
+  if (testOpen) paintTest();
+}
+const tally = (l) => MOK_NAMES.map((m) => [m, l.filter((p) => p.mokjang === m).length]).filter((x) => x[1]).map(([m, n]) => `${m} ${n}`).join(', ');
+const withMok = (l) => l.map((p) => `<span>${esc(p.name)}<small> ${p.mokjang}</small></span>`).join(', ');
+function paintTest() {
+  const el = $('#tq'); if (!el) { testOpen = false; return; } const T = teamsNow(), gr = S.game === 'gift' && S.g?.gr, byId = new Map(S.people.map((p) => [p.id, p]));
+  if (!paint(el, `<div class="top"><h2>구성 보기</h2><button class="txt" data-x>닫기</button></div>
+    <p style="margin:10px 0 0">온 사람 ${count().in}명 (${tally(S.people.filter((p) => p.present))})</p>
+    ${T.length ? `<h3>팀</h3>${T.map((t) => `<div class="tcomp" style="${tCss(t)}"><b>${tn(t)} ${members(t).length}명</b><p>${withMok(members(t))}</p><em>${tally(members(t))}</em></div>`).join('')}` : '<p class="note">팀을 아직 안 나눴어요. 창을 닫고 아래 "팀 나누기"를 눌러 보세요.</p>'}
+    ${gr ? `<h3>화이트 엘리펀트 순서</h3>${gr.map((g, i) => `<div class="tcomp" style="--tc:#E8EDF2;--tt:${K}"><b>${i + 1}조 ${g.o.length}명</b><p>${g.o.map((x, k) => `<span>${k + 1}. ${esc(x.name)}<small> ${tn(byId.get(x.id)?.team)}</small></span>`).join(', ')}</p></div>`).join('')}` : ''}
+    ${S.groups ? `<h3>기도 짝꿍</h3>${S.groups.map((g) => `<div class="tcomp" style="--tc:${VERSES[g.verse].c};--tt:${VERSES[g.verse].t}"><p style="margin:0">${withMok(g.members)}</p></div>`).join('')}` : ''}
+    <h3>인원 바꿔서 다시 해보기</h3><p style="margin:0 0 6px">줄이면 무작위로 결석하고, 명단보다 늘리면 가상 손님이 와요.</p>
+    <div class="stepper"><span>온 사람</span><button data-n="-1" aria-label="인원 줄이기" ${testN <= 6 ? 'disabled' : ''}>-</button><output>${testN}명</output><button data-n="1" aria-label="인원 늘리기" ${testN >= 30 ? 'disabled' : ''}>+</button></div>
+    <button class="b" id="tn" style="margin-top:14px">${testN}명으로 새로 시작하기</button>
+    <button class="b line" id="to">${botsOff ? '가상 참가자 다시 움직이기' : '가상 참가자 멈추기'}</button>
+    <a class="b line" style="margin-top:10px;text-decoration:none" href="${page}?tv=${S.code}" target="_blank" rel="noopener">TV 화면 열기</a>
+    <p class="hint">실제 폰도 이 방에 들어올 수 있어요. TV의 QR을 찍고 "명단에 이름이 없어요"를 누르세요.</p>`)) return;
+  $$('[data-n]', el).forEach((b) => b.onclick = () => { testN += +b.dataset.n; paintTest(); });
+  $('#tn').onclick = (e) => { e.currentTarget.disabled = true; openTest(testN, true); }; $('#to').onclick = () => { botsOff = !botsOff; paintTest(); };
+}
+
+/* 가상 참가자가 할 일. 같은 일은 한 번만, 사람처럼 조금 기다렸다가 한다 */
+const due = new Map(), oneOf = (a) => a[Math.floor(Math.random() * a.length)];
+function later(key, lo, hi, fn) {
+  const n = Date.now(), d = due.get(key); if (!d) { if (due.size > 3000) due.clear(); due.set(key, { at: n + lo + Math.random() * (hi - lo) }); return; }
+  if (d.done || n < d.at) return; d.done = true; Promise.resolve().then(fn).catch(() => due.set(key, { at: Date.now() + 1500 }));
+}
+const ring = (c, x, y, r) => [c, ...Array.from({ length: 25 }, (_, i) => [Math.round(x + Math.cos(i / 24 * 6.29) * r), Math.round(y + Math.sin(i / 24 * 6.29) * r)]).flat()];
+const DOODLE = [
+  () => [ring(0, 500, 330, 130), ring(0, 500, 640, 200), [1, 500, 340, 590, 360], [0, 300, 600, 130, 500], [0, 700, 600, 870, 500], [0, 455, 300, 456, 302], [0, 545, 300, 546, 302]],
+  () => [[0, 250, 450, 250, 800, 750, 800, 750, 450], [1, 200, 470, 500, 200, 800, 470], [2, 430, 800, 430, 620, 570, 620, 570, 800]],
+  () => [[0, 200, 500, 350, 370, 600, 370, 760, 500, 600, 630, 350, 630, 200, 500], [0, 760, 500, 880, 400, 880, 600, 760, 500], [0, 320, 470, 322, 472], [1, 450, 420, 470, 500, 450, 580]],
+  () => [[3, 500, 150, 590, 400, 850, 400, 640, 560, 720, 820, 500, 660, 280, 820, 360, 560, 150, 400, 410, 400, 500, 150]],
+  () => [[0, 470, 850, 470, 600], [0, 530, 850, 530, 600], ring(2, 500, 400, 210), ring(1, 430, 360, 25), ring(1, 570, 420, 25)],
+];
+const shaky = (d) => (d?.length ? d : oneOf(DOODLE)()).filter((_, i, a) => a.length < 3 || Math.random() > .12).map((s) => { const x = (Math.random() - .5) * 70, y = (Math.random() - .5) * 70; return s.map((v, i) => i ? Math.max(0, Math.min(1000, Math.round(v + (i % 2 ? x : y) + (Math.random() - .5) * 26))) : v); });
+const GIFTNAMES = ['무드등', '텀블러', '담요', '핫팩 세트', '보드게임', '머그컵', '향초', '양말 세트', '커피 쿠폰', '블루투스 스피커', '초콜릿', '다이어리', '에코백', '가습기', '쿠키 세트', '손난로'];
+const PRAYERS = ['가족이 모두 건강하기를 기도해 주세요.', '새 직장에 잘 적응하고 싶어요.', '말씀을 꾸준히 읽는 한 해가 되고 싶어요.', '진로를 두고 지혜가 필요해요.', '미뤄둔 공부를 끝까지 마치고 싶어요.', '좋은 공동체로 함께 자라가면 좋겠어요.'];
+setInterval(() => {
+  if (!S?.test || !S.host || TV || botsOff || busy) return;
+  const g = S.g, bot = (id) => id && id !== viewId && bots[id], all = S.people.filter((p) => p.present && bot(p.id));
+  if (S.checking) return all.filter((p) => !p.here).forEach((p) => later(`here-${p.id}-${Math.floor(Date.now() / 60000)}`, 600, 4000, () => rpc('word_here', { p_token: bots[p.id] })));
+  if (S.game === 'word') {
+    if (S.phase !== 'lobby') all.filter((p) => !p.drawn).forEach((p) => later(`draw-${p.id}-${S.people.filter((x) => x.drawn).length > 0}-${Math.floor(Date.now() / 20000)}`, 800, 7000, () => rpc('word_draw', { p_token: bots[p.id] })));
+    if (S.phase === 'share') all.forEach((p) => later(`pray-${p.id}-${S.timer_end}`, 2000, 12000, () => rpc('word_prayer', { p_token: bots[p.id], p_text: oneOf(PRAYERS) }))); return;
+  }
+  if (!g || g.paused || ['intro', 'end'].includes(g.ph)) return; const k = g.gid;
+  if (S.game === 'tele' && g.ph === 'ask') return all.forEach((p) => later(`${k}-${g.i}-${p.id}`, 700, Math.min(6000, g.sec * 700), () => act2(p.id, 'pick', { i: g.i, a: Math.random() < .4 ? (g.i * 7 + p.team * 3) % g.q.o.length : Math.floor(Math.random() * g.q.o.length) })));
+  if (S.game === 'relay' && ['draw', 'guess'].includes(g.ph)) return g.tm.filter((t) => !t.dn).forEach((t) => {
+    const id = t.who[g.step - 1]?.id; if (!bot(id)) return; const lo = 3000 + (g.ph === 'guess' ? 1500 : g.step === 1 ? 2500 : g.look * 1000);
+    later(`${k}-${g.round}-${g.step}-${t.t}`, lo, lo + 4500, async () => {
+      if (g.ph === 'guess') { let w = oneOf(DRAW).w; if (Math.random() < .5 && bots[t.who[0].id]) w = (await rpc('word_state', { p_code: code, p_token: bots[t.who[0].id], p_host: null })).g?.w || w; return act2(id, 'guess', { r: g.round, s: g.step, t: w }); }
+      const prev = g.step > 1 ? await rpc('word_pic', { p_code: code, p_token: bots[id], p_round: g.round, p_team: t.t, p_step: g.step - 1 }) : null; return act2(id, 'pic', { r: g.round, s: g.step, d: shaky(prev?.d) }); });
+  });
+  if (S.game === 'mime') {
+    if (g.ph === 'topic') { const l = all.filter((p) => p.team === g.team), mine = S.me?.team === g.team; if (l.length) later(`${k}-t${g.turn}`, mine ? 12000 : 2000, mine ? 14000 : 4000, () => act2(oneOf(l).id, 'topic', { i: oneOf(g.topics.map((t, i) => [t, i]).filter(([t]) => !t.u))[1] })); }
+    else if (g.ph === 'ready' && bot(g.actor?.id)) later(`${k}-g${g.turn}-${g.actor.id}`, 2000, 3500, () => act2(g.actor.id, 'go'));
+    else if (g.ph === 'play' && bot(g.actor?.id)) later(`${k}-p${g.turn}-${g.wi}-${g.actor.id}`, 2500, 6500, () => act2(g.actor.id, g.pass < g.maxpass && Math.random() < .12 ? 'pass' : 'ok', { n: g.wi })); return;
+  }
+  if (S.game === 'gift' && g.gr) g.gr.forEach((q, x) => {
+    if (!bot(q.cur)) return; const id = q.cur, key = `${k}-${x}-${q.ti}-${id}-${q.m}-${g.gifts.reduce((a, y) => a + y.st, 0)}-${g.gifts.filter((y) => y.op).length}`;
+    if (q.m === 'open') return later(key, 2500, 4500, async () => { await act2(id, 'label', { no: q.no, t: oneOf(GIFTNAMES) }); await act2(id, 'next'); });
+    if (!q.can) return; const { open, steal } = q.can;
+    later(key, 2000, 5000, () => q.m === 'final' ? (steal.length && Math.random() < .5 ? act2(id, 'steal', { no: oneOf(steal) }) : act2(id, 'keep')) : steal.length && (!open.length || Math.random() < .35) ? act2(id, 'steal', { no: oneOf(steal) }) : act2(id, 'open', { no: oneOf(open) }));
+  });
+}, 300);
 
 /* ================= TV ================= */
 const snd = (() => { let ax = null; return {
